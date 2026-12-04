@@ -1,0 +1,428 @@
+// P07: first-use and multi-batch measurements of sequential PSI queries.
+#include <algorithm>
+#include <charconv>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "psi_seq_experiments.h"
+
+namespace {
+
+namespace experiment = p07::seq_experiment;
+using Clock = std::chrono::steady_clock;
+using Rows = std::vector<std::vector<int>>;
+
+struct Settings {
+    p07::Postavke input;
+    experiment::Options options;
+    std::string_view variant = "baseline";
+    std::string_view tree = "default";
+    int groups = 1;
+    int profile_repeats = 1;
+    bool rebuild = false;
+    bool check = true;
+    bool csv = false;
+    bool diagnostics = false;
+};
+
+struct Measurement {
+    double prep_ms = 0;
+    double build_ms = 0;
+    double first_ms = 0;
+    double remaining_ms = 0;
+    double total_ms = 0;
+    int builds = 0;
+    std::uint64_t hits = 0;
+    std::uint64_t checksum = 0;
+    std::string_view verified = "skipped";
+    experiment::Stats stats;
+};
+
+double milliseconds(Clock::time_point start, Clock::time_point finish = Clock::now()) {
+    return std::chrono::duration<double, std::milli>(finish - start).count();
+}
+
+template<class Number>
+Number number(std::string_view value, std::string_view flag) {
+    Number result{};
+    const auto parsed = std::from_chars(value.data(), value.data() + value.size(), result);
+    if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size()) {
+        throw std::invalid_argument(std::string(flag) + " ima neispravnu vrijednost");
+    }
+    return result;
+}
+
+bool tree_name(std::string_view value) {
+    return value == "default" || value == "rotate" || value == "spatial" ||
+           value == "leaf16" || value == "leaf64";
+}
+
+Settings parse(int argc, char** argv) {
+    Settings settings;
+    bool explicit_tree = false;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view flag = argv[i];
+        if (flag == "--no-check") {
+            settings.check = false;
+            continue;
+        }
+        if (flag == "--diagnostics") {
+            settings.diagnostics = true;
+            continue;
+        }
+        if (i + 1 == argc) throw std::invalid_argument("Nedostaje vrijednost za " + std::string(flag));
+        const std::string_view value = argv[++i];
+        if (flag == "--n") settings.input.N = number<int>(value, flag);
+        else if (flag == "--m") settings.input.M = number<int>(value, flag);
+        else if (flag == "--groups") settings.groups = number<int>(value, flag);
+        else if (flag == "--w") settings.input.w = number<double>(value, flag);
+        else if (flag == "--seed") settings.input.seed = number<unsigned long long>(value, flag);
+        else if (flag == "--dist") settings.input.dist = value;
+        else if (flag == "--capacity") settings.options.initial_capacity = number<std::size_t>(value, flag);
+        else if (flag == "--variant") settings.variant = value;
+        else if (flag == "--tree") {
+            if (!tree_name(value)) throw std::invalid_argument("Nepoznata postavka stabla");
+            settings.tree = value;
+            explicit_tree = true;
+        } else if (flag == "--growth") {
+            if (value != "2" && value != "1.5") throw std::invalid_argument("--growth prihvata 2 ili 1.5");
+            settings.options.grow_by_half = value == "1.5";
+        } else if (flag == "--tree-life") {
+            if (value != "reuse" && value != "rebuild") {
+                throw std::invalid_argument("--tree-life prihvata reuse ili rebuild");
+            }
+            settings.rebuild = value == "rebuild";
+        } else if (flag == "--format") {
+            if (value != "csv" && value != "text") throw std::invalid_argument("--format prihvata csv ili text");
+            settings.csv = value == "csv";
+        } else if (flag == "--profile-repeats") settings.profile_repeats = number<int>(value, flag);
+        else throw std::invalid_argument("Nepoznat argument " + std::string(flag));
+    }
+
+    if (settings.variant == "unroll") settings.options.filter = experiment::Filter::unrolled;
+    else if (settings.variant == "avx2") settings.options.filter = experiment::Filter::avx2;
+    else if (settings.variant == "fused") settings.options.filter = experiment::Filter::fused;
+    else if (settings.variant != "baseline" && settings.variant != "buffer") {
+        if (!tree_name(settings.variant) || settings.variant == "default") {
+            throw std::invalid_argument("Nepoznata varijanta");
+        }
+        if (!explicit_tree) settings.tree = settings.variant;
+    }
+    if (settings.input.N < 0 || settings.input.M < 0 || settings.groups < 1 ||
+        settings.input.M > std::numeric_limits<int>::max() / settings.groups) {
+        throw std::invalid_argument("Neispravan broj tacaka, upita ili grupa");
+    }
+    if (!std::isfinite(settings.input.w) || settings.input.w < 0 || settings.input.w > 1 ||
+        (settings.input.dist != "uniform" && settings.input.dist != "clustered") ||
+        settings.options.initial_capacity == 0) {
+        throw std::invalid_argument("Neispravna sirina, raspodjela ili kapacitet");
+    }
+    if (settings.profile_repeats < 1 ||
+        (settings.profile_repeats > 1 && (settings.check || settings.rebuild))) {
+        throw std::invalid_argument("Profilna ponavljanja zahtijevaju --no-check i --tree-life reuse");
+    }
+    return settings;
+}
+
+parlay::sequence<experiment::Point> psi_points(const std::vector<p07::Point>& points) {
+    parlay::sequence<experiment::Point> converted(points.size());
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        converted[i][0] = points[i].x;
+        converted[i][1] = points[i].y;
+        converted[i].aug.id = points[i].id;
+    }
+    return converted;
+}
+
+template<class Tree>
+typename Tree::box_type box_for(const p07::Rect& rectangle) {
+    typename Tree::box_type box;
+    box.first[0] = rectangle.xmin;
+    box.first[1] = rectangle.ymin;
+    box.second[0] = rectangle.xmax;
+    box.second[1] = rectangle.ymax;
+    return box;
+}
+
+bool verify_ids(const std::vector<p07::Point>& points, const std::vector<p07::Rect>& queries,
+                Rows& actual) {
+    std::vector<int> expected;
+    for (std::size_t i = 0; i < queries.size(); ++i) {
+        expected.clear();
+        const auto& rectangle = queries[i];
+        if (p07::ispravan(rectangle)) {
+            for (const auto& p : points) {
+                if (p07::unutra(p.x, p.y, rectangle)) expected.push_back(p.id);
+            }
+        }
+        std::sort(expected.begin(), expected.end());
+        std::sort(actual[i].begin(), actual[i].end());
+        if (actual[i] != expected) {
+            std::cerr << "Greska pri provjeri ID-jeva upita " << i + 1 << '\n';
+            return false;
+        }
+    }
+    return true;
+}
+
+#if defined(P07_PROFILE_MARKERS) && (defined(__GNUC__) || defined(__clang__))
+#define P07_PHASE __attribute__((noinline))
+#elif defined(P07_PROFILE_MARKERS) && defined(_MSC_VER)
+#define P07_PHASE __declspec(noinline)
+#else
+#define P07_PHASE
+#endif
+
+template<class Tree>
+P07_PHASE void build_tree(Tree& tree, parlay::sequence<experiment::Point>& points) {
+    // PSI makes its own mutable copy inside build().
+    tree.build(parlay::make_slice(points));
+}
+
+template<class Tree>
+P07_PHASE void query_group(const Tree& tree, const std::vector<typename Tree::box_type>& boxes,
+                          const std::vector<p07::Rect>& queries, const std::vector<unsigned char>& valid,
+                          Rows& rows, experiment::QueryRunner& runner, experiment::Stats* stats,
+                          std::size_t begin, std::size_t count) {
+    for (std::size_t i = begin; i < begin + count; ++i) {
+        runner.query(tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
+    }
+}
+
+#undef P07_PHASE
+
+template<class Tree>
+Measurement run(const Settings& settings) {
+    Measurement result;
+    const auto start = Clock::now();
+    p07::Postavke input = settings.input;
+    input.M *= settings.groups;
+    const std::size_t group_size = settings.input.M;
+    std::vector<p07::Point> points;
+    std::vector<p07::Rect> queries;
+    p07::generisi(input, points, queries);
+    auto converted = psi_points(points);
+    std::vector<typename Tree::box_type> boxes;
+    std::vector<unsigned char> valid;
+    boxes.reserve(queries.size());
+    valid.reserve(queries.size());
+    for (const auto& rectangle : queries) {
+        boxes.push_back(box_for<Tree>(rectangle));
+        valid.push_back(p07::ispravan(rectangle));
+    }
+    Rows rows(queries.size());
+    experiment::QueryRunner runner(points.size(), settings.options);
+    result.prep_ms = milliseconds(start);
+    auto* stats = settings.diagnostics ? &result.stats : nullptr;
+
+    std::unique_ptr<Tree> tree;
+    for (int group = 0; group < settings.groups; ++group) {
+        if (group == 0 || settings.rebuild) {
+            const auto build_start = Clock::now();
+            tree.reset();
+            tree = std::make_unique<Tree>();
+            build_tree(*tree, converted);
+            result.build_ms += milliseconds(build_start);
+            ++result.builds;
+        }
+        const auto query_start = Clock::now();
+        query_group(*tree, boxes, queries, valid, rows, runner, stats, group * group_size, group_size);
+        const double elapsed = milliseconds(query_start);
+        if (group == 0) result.first_ms = elapsed;
+        else result.remaining_ms += elapsed;
+    }
+    result.total_ms = milliseconds(start);
+
+    // Extra replays give the profiler enough query samples, outside the reported sample.
+    for (int repeat = 1; repeat < settings.profile_repeats; ++repeat) {
+        for (int group = 0; group < settings.groups; ++group) {
+            query_group(*tree, boxes, queries, valid, rows, runner, nullptr, group * group_size, group_size);
+        }
+    }
+    if (settings.check) result.verified = verify_ids(points, queries, rows) ? "ok" : "failed";
+    for (const auto& ids : rows) result.hits += ids.size();
+    result.checksum = p07::kontrolni_zbir(rows);
+    return result;
+}
+
+template<class Tree>
+bool verify_edge_cases(experiment::Filter filter) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double near_left = std::nextafter(0.25, 0.0);
+    const double near_right = std::nextafter(0.25, 1.0);
+    const std::vector<p07::Rect> queries{
+        {0.25, 0.25, 0.25, 0.25}, {0, 0, 1, 1}, {0, 1, 0, 1},
+        {0.8, 0.8, 0.2, 0.2}, {nan, 0, 1, 1}, {2, 2, 3, 3},
+    };
+    std::vector<p07::Point> points;
+    for (int i = 0; i < 64; ++i) points.push_back({0.25, 0.25, i / 2});
+    for (int i = 0; i < 64; ++i) points.push_back({0.75, 0.75, i});
+    points.insert(points.end(), {{near_left, 0.25, 70}, {near_right, 0.25, 71}, {0, 1, 72}});
+    experiment::Options options;
+    options.filter = filter;
+    experiment::QueryRunner runner(points.size(), options);
+    experiment::Stats stats;
+    Rows rows(queries.size());
+
+    const auto query_all = [&](const Tree& tree) {
+        for (std::size_t i = 0; i < queries.size(); ++i) {
+            const auto& rect = queries[i];
+            runner.query(tree, box_for<Tree>(rect), rect, p07::ispravan(rect), rows[i], &stats);
+        }
+    };
+    Tree tree;
+    auto input = psi_points(points);
+    build_tree(tree, input);
+    query_all(tree);
+    if (!verify_ids(points, queries, rows)) return false;
+    if (filter != experiment::Filter::fused && (stats.expansions < 2 || stats.retries != stats.expansions)) {
+        std::cerr << "Nisu provjerena visestruka prosirenja bafera\n";
+        return false;
+    }
+
+    // Novi ulaz iste velicine zahtijeva novu gradnju, a vektori rezultata se koriste ponovo.
+    for (auto& p : points) p.x += 5;
+    input = psi_points(points);
+    build_tree(tree, input);
+    query_all(tree);
+    return verify_ids(points, queries, rows);
+}
+
+bool self_test() {
+    using experiment::Filter;
+    return verify_edge_cases<experiment::Tree<>>(Filter::scalar) &&
+           verify_edge_cases<experiment::Tree<>>(Filter::unrolled) &&
+           verify_edge_cases<experiment::Tree<>>(Filter::avx2) &&
+           verify_edge_cases<experiment::Tree<>>(Filter::fused) &&
+           verify_edge_cases<experiment::Tree<1, 0, 32>>(Filter::scalar) &&
+           verify_edge_cases<experiment::Tree<0, 1, 32>>(Filter::scalar) &&
+           verify_edge_cases<experiment::Tree<0, 0, 16>>(Filter::scalar) &&
+           verify_edge_cases<experiment::Tree<0, 0, 64>>(Filter::scalar);
+}
+
+bool same_first_group() {
+    p07::Postavke input;
+    input.N = 20;
+    input.M = 8;
+    input.dist = "clustered";
+    std::vector<p07::Point> first_points, all_points;
+    std::vector<p07::Rect> first_queries, all_queries;
+    p07::generisi(input, first_points, first_queries);
+    input.M *= 7;
+    p07::generisi(input, all_points, all_queries);
+    return std::equal(first_points.begin(), first_points.end(), all_points.begin(), all_points.end(),
+                      [](const auto& a, const auto& b) { return a.x == b.x && a.y == b.y && a.id == b.id; }) &&
+           std::equal(first_queries.begin(), first_queries.end(), all_queries.begin(), [](const auto& a, const auto& b) {
+               return a.xmin == b.xmin && a.ymin == b.ymin && a.xmax == b.xmax && a.ymax == b.ymax;
+           });
+}
+
+void output(const Settings& settings, const Measurement& result) {
+    const auto& s = settings.input;
+    const int queries = s.M * settings.groups;
+    const double query_ms = result.first_ms + result.remaining_ms;
+    const double us = queries ? 1000 * query_ms / queries : 0;
+    const double qps = query_ms > 0 ? 1000 * queries / query_ms : 0;
+    const bool avx2 = experiment::avx2_available();
+    const char* growth = settings.options.grow_by_half ? "1.5" : "2";
+    const char* tree_life = settings.rebuild ? "rebuild" : "reuse";
+    if (settings.csv) {
+        std::cout << "variant,tree,capacity,growth,tree_life,n,m,groups,dist,w,seed,builds,prep_ms,"
+                     "build_ms,first_ms,remaining_ms,query_ms,total_ms,us_per_query,qps,hits,checksum,verified,"
+                     "expansions,retries,peak_capacity,candidates,leaf_visits,interior_visits,traversal_ms,"
+                     "filter_ms,avx2,profile_repeats\n"
+                  << std::setprecision(17) << settings.variant << ',' << settings.tree << ','
+                  << settings.options.initial_capacity << ',' << growth << ',' << tree_life << ',' << s.N << ','
+                  << s.M << ',' << settings.groups << ',' << s.dist << ',' << s.w << ',' << s.seed << ','
+                  << result.builds << ',' << result.prep_ms << ',' << result.build_ms << ',' << result.first_ms
+                  << ',' << result.remaining_ms << ',' << query_ms << ',' << result.total_ms << ',' << us << ','
+                  << qps << ',' << result.hits << ',' << result.checksum << ',' << result.verified << ','
+                  << result.stats.expansions << ',' << result.stats.retries << ',' << result.stats.peak_capacity
+                  << ',' << result.stats.candidates << ',' << result.stats.leaf_visits << ','
+                  << result.stats.interior_visits << ',' << result.stats.traversal_ms << ','
+                  << result.stats.filter_ms << ',' << (avx2 ? 1 : 0) << ',' << settings.profile_repeats << '\n';
+        return;
+    }
+
+    std::cout << "==================== PSI " << settings.variant << " ====================\n"
+              << "Postavka stabla:              " << settings.tree << " (" << tree_life << ")\n"
+              << "Tacaka (N):                   " << s.N << '\n'
+              << "Pravougaonika po grupi:       " << s.M << '\n'
+              << "Sirina pravougaonika:         " << s.w << '\n'
+              << "Raspodjela / seed:            " << s.dist << " / " << s.seed << '\n'
+              << "Grupa upita / izgradnji:      " << settings.groups << " / " << result.builds << '\n'
+              << "Broj niti:                    1\n"
+              << "Pocetni kapacitet / rast:     " << settings.options.initial_capacity << " / " << growth << '\n'
+              << "\n-------------------- VRIJEME (jedan prolaz) --------------------\n" << std::fixed
+              << std::setprecision(3)
+              << "Priprema podataka:            " << result.prep_ms << " ms\n"
+              << "Izgradnja stabla:             " << result.build_ms << " ms\n"
+              << "Prva grupa upita:             " << result.first_ms << " ms\n";
+    if (settings.groups > 1) std::cout << "Preostale grupe upita:        " << result.remaining_ms << " ms\n";
+    std::cout << "Svi upiti:                    " << query_ms << " ms\n"
+              << "Ukupno (direktno izmjereno):  " << result.total_ms << " ms\n";
+    if (queries && query_ms > 0) {
+        std::cout << "Vrijeme po upitu:             " << std::setprecision(2) << us << " us\n"
+                  << "QPS (upita u sekundi):        " << std::setprecision(0) << qps << '\n';
+    } else {
+        std::cout << "Vrijeme po upitu:             nije primjenjivo\n"
+                  << "QPS (upita u sekundi):        nije primjenjivo\n";
+    }
+    if (settings.diagnostics) {
+        std::cout << "Prosirenja / ponovljeni upiti: " << result.stats.expansions << " / " << result.stats.retries << '\n'
+                  << "Najveci kapacitet bafera:     " << result.stats.peak_capacity << '\n';
+    }
+    if (settings.profile_repeats > 1) {
+        std::cout << "Dodatni profilni prolazi:     " << settings.profile_repeats - 1 << '\n';
+    }
+    std::cout << "\n-------------------- PROVJERA --------------------\n"
+              << "Pronadjenih tacaka:           " << result.hits << '\n'
+              << "Kontrolni zbir:               " << result.checksum << '\n';
+    if (result.verified == "ok") {
+        std::cout << "OK: svih " << queries << " upita daje iste ID-jeve kao brute-force.\n";
+    } else {
+        std::cout << (result.verified == "failed" ? "GRESKA: razliciti ID-jevi.\n" : "Provjera preskocena.\n");
+    }
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+        std::cout << "psi_seq_next [--n N] [--m M] [--groups B] [--w W] [--dist uniform|clustered] [--seed S]\n"
+                     "  [--variant baseline|buffer|unroll|avx2|fused] [--tree default|rotate|spatial|leaf16|leaf64]\n"
+                     "  [--capacity C] [--growth 2|1.5] [--tree-life reuse|rebuild] [--format csv|text]\n"
+                     "  [--no-check] [--diagnostics] [--profile-repeats R]\n";
+        return 0;
+    }
+    try {
+        if (argc == 2 && std::string_view(argv[1]) == "--self-test") {
+            if (!same_first_group()) {
+                std::cerr << "Prva grupa se razlikuje od samostalno generisanih upita\n";
+                return 1;
+            }
+            return self_test() ? 0 : 1;
+        }
+        const auto settings = parse(argc, argv);
+        Measurement result;
+        if (settings.tree == "rotate") result = run<experiment::Tree<1, 0, 32>>(settings);
+        else if (settings.tree == "spatial") result = run<experiment::Tree<0, 1, 32>>(settings);
+        else if (settings.tree == "leaf16") result = run<experiment::Tree<0, 0, 16>>(settings);
+        else if (settings.tree == "leaf64") result = run<experiment::Tree<0, 0, 64>>(settings);
+        else result = run<experiment::Tree<0, 0, 32>>(settings);
+        output(settings, result);
+        return result.verified == "failed" ? 1 : 0;
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 2;
+    }
+}

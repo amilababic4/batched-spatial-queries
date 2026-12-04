@@ -48,6 +48,16 @@ if(P07_PROFILE_MARKERS)
   target_compile_definitions(psi_seq_opt PRIVATE P07_PROFILE_MARKERS)
 endif()
 
+# Sekvencijalni benchmark za prvi prolaz i razlicite grupe nad istim stablom.
+add_executable(psi_seq_next src/psi_seq_next.cpp)
+target_include_directories(psi_seq_next PRIVATE src)
+target_link_libraries(psi_seq_next PRIVATE PSI::PSI Threads::Threads)
+target_compile_options(psi_seq_next PRIVATE -O3)
+target_compile_definitions(psi_seq_next PRIVATE PARLAY_SEQUENTIAL)
+if(P07_PROFILE_MARKERS)
+  target_compile_definitions(psi_seq_next PRIVATE P07_PROFILE_MARKERS)
+endif()
+
 # psi_omp: nasa OpenMP petlja; Parlay iskljucen da se dva rasporedjivaca ne mijesaju
 target_compile_definitions(psi_omp PRIVATE P07_OPENMP PARLAY_SEQUENTIAL)
 target_link_libraries(psi_omp PRIVATE OpenMP::OpenMP_CXX)
@@ -72,3 +82,7 @@ add_test(NAME psi_seq_opt_cli COMMAND ${CMAKE_COMMAND}
 add_test(NAME psi_seq_opt_prazno_cli COMMAND ${CMAKE_COMMAND}
   -DPROGRAM=$<TARGET_FILE:psi_seq_opt> -DN=0 -DM=0
   -P ${CMAKE_CURRENT_SOURCE_DIR}/src/test_psi_seq_cli.cmake)
+add_test(NAME psi_seq_next_rubni COMMAND psi_seq_next --self-test)
+add_test(NAME psi_seq_next_ponovna_upotreba COMMAND psi_seq_next --n 1500 --m 9 --groups 7)
+add_test(NAME psi_seq_next_ponovna_gradnja COMMAND psi_seq_next --n 1500 --m 9 --groups 7 --tree-life rebuild)
+add_test(NAME psi_seq_next_prazno COMMAND psi_seq_next --n 0 --m 0 --groups 7)

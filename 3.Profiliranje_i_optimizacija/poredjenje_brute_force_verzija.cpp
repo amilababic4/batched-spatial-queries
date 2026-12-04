@@ -31,17 +31,19 @@ static bool provjeri_sve(const std::vector<p07::Point>& p,const std::vector<p07:
     return true;
 }
 int main(int argc,char** argv) {
-    p07::Postavke s; int runs=7; std::string mode="compare";
+    p07::Postavke s; int runs=7; std::string mode="compare", format="auto";
     for(int i=1;i<argc;++i) {
         if(i+1>=argc) return 2;
         std::string a=argv[i], b=argv[++i];
-        if(a=="--mode")mode=b; else if(a=="--dist")s.dist=b;
+        if(a=="--mode")mode=b; else if(a=="--format")format=b; else if(a=="--dist")s.dist=b;
         else if(a=="--n")s.N=std::atoi(b.c_str()); else if(a=="--m")s.M=std::atoi(b.c_str());
         else if(a=="--w")s.w=std::atof(b.c_str()); else if(a=="--repeats")runs=std::atoi(b.c_str()); else return 2;
     }
     const std::array<std::string,5> names={"ref","v1","v2","v3","v4"};
     int selected=-1; for(int i=0;i<5;++i) if(mode==names[i]) selected=i;
     if((selected<0 && mode!="compare" && mode!="verify") || (s.dist!="uniform" && s.dist!="clustered") ||
+       (format!="auto" && format!="raw" && format!="lijepo") ||
+       (format=="lijepo" && mode!="compare") ||
        s.N<0 || s.M<0 || !std::isfinite(s.w) || s.w<0 || s.w>1 || runs<1 || runs>1000) return 2;
     if(mode=="verify") {
         const double nan=std::numeric_limits<double>::quiet_NaN();
@@ -68,6 +70,50 @@ int main(int argc,char** argv) {
     for(int v=0;v<5;++v) if(selected<0 || selected==v) {run(v);times[v].clear();}
     for(int rep=0;rep<runs;++rep) for(int k=0;k<5;++k) {int v=(rep+k)%5; if(selected<0 || selected==v) run(v);}
     if(selected<0) for(int v=1;v<5;++v) if(result[0]!=result[v]) {std::fprintf(stderr,"GRESKA: %s\n",names[v].c_str());return 1;}
+    // Lijepi ispis je samo za cjelovito poredjenje: tu smo iznad provjerili
+    // pune vektore rezultata svih verzija prema referenci. Ostali modovi i
+    // --format raw zadrzavaju dosadasnji masinski citljiv format.
+    if (mode=="compare" && format!="raw") {
+        std::array<double,5> mediani{};
+        for (size_t v=0; v<times.size(); ++v) {
+            auto sorted=times[v];
+            std::sort(sorted.begin(),sorted.end());
+            mediani[v]=sorted[sorted.size()/2];
+        }
+        size_t pogodaka=0;
+        for (const auto& ids:result[0]) pogodaka+=ids.size();
+        const auto zbir=p07::kontrolni_zbir(result[0]);
+        std::printf("==================== ZAJEDNIČKE POSTAVKE ====================\n");
+        std::printf("Tačaka:                       %d\n",s.N);
+        std::printf("Pravougaonika:                %d\n",s.M);
+        std::printf("Širina pravougaonika:         %g\n",s.w);
+        std::printf("Raspodjela:                   %s\n",s.dist.c_str());
+        std::printf("Seed:                         %llu\n",s.seed);
+        std::printf("Broj niti:                    1\n");
+        std::printf("Pronađenih tačaka:            %zu\n",pogodaka);
+        std::printf("Prosječno po upitu:           %.1f\n",s.M ? (double)pogodaka/s.M : 0.0);
+        std::printf("Kontrolni zbir:               %llu\n",(unsigned long long)zbir);
+        std::printf("AVX2 dostupan:                %s\n",avx2_dostupan()?"da":"ne");
+        std::printf("Zajednička priprema podataka: %.3f ms\n",std::chrono::duration<double,std::milli>(prep1-prep0).count());
+        for (size_t v=0; v<mediani.size(); ++v) {
+            if (v==0) std::printf("\n==================== REFERENCA ====================\n\n");
+            else std::printf("\n==================== VERZIJA %zu ====================\n\n",v);
+            std::printf("-------------------- VRIJEME (medijan od %d) --------------------\n",runs);
+            std::printf("Izgradnja stabla:             nije primjenjivo (brute force)\n");
+            std::printf("Svi upiti:                    %.3f ms\n",mediani[v]);
+            std::printf("Ukupno (izgradnja + upiti):   nije primjenjivo (brute force)\n");
+            if (s.M>0) std::printf("Vrijeme po upitu:             %.2f us\n",mediani[v]*1000.0/s.M);
+            else std::printf("Vrijeme po upitu:             nije primjenjivo (0 upita)\n");
+            if (s.M>0 && mediani[v]>0) std::printf("QPS (upita u sekundi):        %.0f\n",s.M*1000.0/mediani[v]);
+            else std::printf("QPS (upita u sekundi):        nije primjenjivo\n");
+            if (v>0) {
+                if (s.M>0 && mediani[0]>0 && mediani[v]>0) std::printf("Ubrzanje prema referenci:     %.2fx\n",mediani[0]/mediani[v]);
+                else std::printf("Ubrzanje prema referenci:     nije primjenjivo\n");
+                std::printf("\nPROVJERA: isti ID-jevi i redoslijed kao referenca.\n");
+            }
+        }
+        return 0;
+    }
     std::printf("N=%d M=%d w=%.3f dist=%s seed=%llu repeats=%d AVX2=%s mode=%s\n",s.N,s.M,s.w,s.dist.c_str(),s.seed,runs,avx2_dostupan()?"da":"ne",mode.c_str());
     std::printf("priprema_ms=%.3f\n",std::chrono::duration<double,std::milli>(prep1-prep0).count());
     for(int v=0;v<5;++v) if(!times[v].empty()) {

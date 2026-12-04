@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "binary_sha256": "30da795549b1cb922b121b72c2346923c062fe848d4e7907834bdda17eedfd55",
+  "filter_share": {
+    "uniform_0.02": 0.07202100463428913,
+    "uniform_0.1": 0.2603921003063183,
+    "clustered_0.1": 0.36516959743032545
+  },
+  "filter_probe": true,
+  "winners": {
+    "1": {
+      "naziv": "psi_seq_opt",
+      "varijanta": "baseline",
+      "stablo": "default",
+      "kapacitet": 64,
+      "rast": "2",
+      "gradnja": "reuse"
+    },
+    "7": {
+      "naziv": "stablo-spatial",
+      "varijanta": "buffer",
+      "stablo": "spatial",
+      "kapacitet": 64,
+      "rast": "2",
+      "gradnja": "reuse"
+    }
+  },
+  "finalists": {
+    "1": [
+      {
+        "kandidat": {
+          "naziv": "odmotavanje-4",
+          "varijanta": "unroll",
+          "stablo": "default",
+          "kapacitet": 64,
+          "rast": "2",
+          "gradnja": "reuse"
+        },
+        "odbijen": "Potvr\u0111eno usporenje ve\u0107e od 5% za clustered_0.005."
+      }
+    ],
+    "7": [
+      {
+        "kandidat": {
+          "naziv": "stablo-leaf64",
+          "varijanta": "buffer",
+          "stablo": "leaf64",
+          "kapacitet": 64,
+          "rast": "2",
+          "gradnja": "reuse"
+        },
+        "odbijen": "Na seedu 43 nije potvr\u0111en smjer ubrzanja."
+      },
+      {
+        "kandidat": {
+          "naziv": "stablo-spatial",
+          "varijanta": "buffer",
+          "stablo": "spatial",
+          "kapacitet": 64,
+          "rast": "2",
+          "gradnja": "reuse"
+        },
+        "odbijen": null
+      }
+    ]
+  },
+  "screen_errors": []
+}

@@ -1,0 +1,98 @@
+==================== PSI — PRVI PROLAZ / REFERENCA ====================
+Verzija:                     psi_seq_opt
+Postavke:                    baseline, stablo=default, početni bafer=64, rast=2x
+Tačaka / upita po grupi:     200000 / 2000
+Grupa upita / izgradnji:     1 / 1
+Raspodjela / širina / seed:  uniform / 0.02 / 42
+Broj niti:                   1
+
+-------------------- VRIJEME (medijan od 5) --------------------
+Priprema podataka:            5.50 ms
+Izgradnja stabla:             27.34 ms
+Prva grupa upita:             2.99 ms
+Svi upiti:                    2.99 ms
+Ukupno (direktno izmjereno): 36.02 ms
+Vrijeme po upitu:             1.50 us
+QPS (upita u sekundi):        668698
+Ubrzanje ukupnog vremena:    1.00x prema psi_seq_opt za isti scenarij
+
+-------------------- PROVJERA --------------------
+Pronađenih tačaka:            158204
+Kontrolni zbir:               15841334427969
+OK: svih 2000 upita daje iste ID-jeve kao brute-force.
+
+Za prvi prolaz postojeći psi_seq_opt ostaje pobjednik prema kriterijima studije.
+
+==================== PSI — SEDAM GRUPA / REFERENCA ====================
+Verzija:                     psi_seq_opt
+Postavke:                    baseline, stablo=default, početni bafer=64, rast=2x
+Tačaka / upita po grupi:     200000 / 2000
+Grupa upita / izgradnji:     7 / 1
+Raspodjela / širina / seed:  uniform / 0.02 / 42
+Broj niti:                   1
+
+-------------------- VRIJEME (medijan od 5) --------------------
+Priprema podataka:            9.08 ms
+Izgradnja stabla:             39.59 ms
+Prva grupa upita:             4.33 ms
+Ostale grupe upita:           31.46 ms
+Svi upiti:                    35.78 ms
+Ukupno (direktno izmjereno): 84.39 ms
+Vrijeme po upitu:             2.56 us
+QPS (upita u sekundi):        391257
+Ubrzanje ukupnog vremena:    1.00x prema psi_seq_opt za isti scenarij
+
+-------------------- PROVJERA --------------------
+Pronađenih tačaka:            1110180
+Kontrolni zbir:               777065965505119
+OK: svih 14000 upita daje iste ID-jeve kao brute-force.
+
+==================== PSI — SEDAM GRUPA / POBJEDNIK STUDIJE ====================
+Verzija:                     stablo-spatial
+Postavke:                    buffer, stablo=spatial, početni bafer=64, rast=2x
+Tačaka / upita po grupi:     200000 / 2000
+Grupa upita / izgradnji:     7 / 1
+Raspodjela / širina / seed:  uniform / 0.02 / 42
+Broj niti:                   1
+
+-------------------- VRIJEME (medijan od 5) --------------------
+Priprema podataka:            8.96 ms
+Izgradnja stabla:             28.38 ms
+Prva grupa upita:             4.28 ms
+Ostale grupe upita:           28.50 ms
+Svi upiti:                    32.78 ms
+Ukupno (direktno izmjereno): 67.82 ms
+Vrijeme po upitu:             2.34 us
+QPS (upita u sekundi):        427088
+Ubrzanje ukupnog vremena:    1.24x prema psi_seq_opt za isti scenarij
+
+-------------------- PROVJERA --------------------
+Pronađenih tačaka:            1110180
+Kontrolni zbir:               777065965505119
+OK: svih 14000 upita daje iste ID-jeve kao brute-force.
+
+==================== PSI — SEDAM GRUPA / KONTROLNA GRADNJA ====================
+Verzija:                     psi_seq_opt / ponovna gradnja
+Postavke:                    baseline, stablo=default, početni bafer=64, rast=2x
+Tačaka / upita po grupi:     200000 / 2000
+Grupa upita / izgradnji:     7 / 7
+Raspodjela / širina / seed:  uniform / 0.02 / 42
+Broj niti:                   1
+
+-------------------- VRIJEME (medijan od 5) --------------------
+Priprema podataka:            9.91 ms
+Izgradnja stabla:             253.89 ms
+Prva grupa upita:             6.23 ms
+Ostale grupe upita:           35.68 ms
+Svi upiti:                    41.91 ms
+Ukupno (direktno izmjereno): 310.69 ms
+Vrijeme po upitu:             2.99 us
+QPS (upita u sekundi):        334065
+Ubrzanje ukupnog vremena:    0.34x prema psi_seq_opt za isti scenarij
+
+-------------------- PROVJERA --------------------
+Pronađenih tačaka:            1110180
+Kontrolni zbir:               777065965505119
+OK: svih 14000 upita daje iste ID-jeve kao brute-force.
+
+Zasebno kontrolno poređenje: jedna gradnja 104.42 ms, sedam gradnji 310.69 ms. Isti upiti uz jednu gradnju završili su 2.98x brže. Vrijeme jedne gradnje ovdje dolazi iz parova s kontrolnom gradnjom, pa se može razlikovati od gornjeg poređenja s pobjednikom.
