@@ -1,0 +1,253 @@
+--- /dev/null
++++ b/src/psi_bulk_ids.h
+@@ -0,0 +1,106 @@
++#pragma once
++
++#include <algorithm>
++#include <cstddef>
++#include <vector>
++
++#include "common/podaci.h"
++#include "psi/dependence/tree_node.h"
++
++namespace p07 {
++
++// Flatten the immutable PSI tree and group IDs in depth-first order.
++// Each subtree can then append its IDs as one contiguous range.
++template<class Tree>
++class BulkIdIndex {
++public:
++    explicit BulkIdIndex(const Tree& tree) {
++        const auto* root = tree.get_root();
++        if (root && root->size != 0) {
++            ids_.reserve(root->size);
++            coordinates_.reserve(root->size);
++            append_node(root);
++        }
++    }
++
++    void query(const Rect& r, bool valid, std::vector<int>& out) const {
++        out.clear();
++        if (valid && !nodes_.empty()) append_matches(0, r, out);
++    }
++
++private:
++    using Leaf = typename Tree::leaf_type;
++    using Inner = typename Tree::interior_type;
++
++    struct Coordinates { double x, y; };
++    struct Entry {
++        Rect bounds{};
++        std::size_t first = 0, end = 0;
++        std::size_t left = 0, right = 0;
++    };
++
++    std::size_t append_node(const psi::node* node) {
++        const std::size_t index = nodes_.size();
++        nodes_.emplace_back();
++        Entry entry;
++        entry.first = ids_.size();
++        if (node->is_leaf) {
++            const auto& leaf = *static_cast<const Leaf*>(node);
++            const auto& first = leaf.pts[0];
++            entry.bounds = {first[0], first[1], first[0], first[1]};
++            if (leaf.is_dummy) {
++                ids_.insert(ids_.end(), node->size, first.aug.id);
++                coordinates_.insert(coordinates_.end(), node->size, {first[0], first[1]});
++            } else {
++                for (std::size_t i = 0; i < node->size; ++i) {
++                    const auto& point = leaf.pts[i];
++                    ids_.push_back(point.aug.id);
++                    coordinates_.push_back({point[0], point[1]});
++                    const auto& [x, y] = coordinates_.back();
++                    auto& b = entry.bounds;
++                    b = {std::min(b.xmin, x), std::min(b.ymin, y),
++                         std::max(b.xmax, x), std::max(b.ymax, y)};
++                }
++            }
++        } else {
++            const auto& inner = *static_cast<const Inner*>(node);
++            if (inner.left->size != 0) entry.left = append_node(inner.left);
++            if (inner.right->size != 0) entry.right = append_node(inner.right);
++            if (entry.left && entry.right) {
++                const auto& a = nodes_[entry.left].bounds;
++                const auto& b = nodes_[entry.right].bounds;
++                entry.bounds = {std::min(a.xmin, b.xmin), std::min(a.ymin, b.ymin),
++                                std::max(a.xmax, b.xmax), std::max(a.ymax, b.ymax)};
++            } else {
++                entry.bounds = nodes_[std::max(entry.left, entry.right)].bounds;
++            }
++        }
++        entry.end = ids_.size();
++        nodes_[index] = entry;
++        return index;
++    }
++
++    void append_matches(std::size_t index, const Rect& r, std::vector<int>& out) const {
++        const auto& node = nodes_[index];
++        const auto& b = node.bounds;
++        if (b.xmax < r.xmin || b.xmin > r.xmax || b.ymax < r.ymin || b.ymin > r.ymax) return;
++        if (b.xmin >= r.xmin && b.xmax <= r.xmax && b.ymin >= r.ymin && b.ymax <= r.ymax) {
++            out.insert(out.end(), ids_.data() + node.first, ids_.data() + node.end);
++            return;
++        }
++        if (node.left || node.right) {
++            if (node.left) append_matches(node.left, r, out);
++            if (node.right) append_matches(node.right, r, out);
++        } else {
++            for (std::size_t i = node.first; i < node.end; ++i) {
++                if (unutra(coordinates_[i].x, coordinates_[i].y, r)) out.push_back(ids_[i]);
++            }
++        }
++    }
++
++    std::vector<Entry> nodes_;
++    std::vector<Coordinates> coordinates_;
++    std::vector<int> ids_;
++};
++
++}  // namespace p07
+--- a/src/psi_seq_next.cpp
++++ b/src/psi_seq_next.cpp
+@@ -15,6 +15,7 @@
+ #include <vector>
+ 
+ #include "psi_seq_experiments.h"
++#include "psi_bulk_ids.h"
+ 
+ #ifdef P07_PARALLEL_BATCH
+ #include "psi_parallel.h"
+@@ -138,7 +139,8 @@
+     if (settings.variant == "unroll") settings.options.filter = experiment::Filter::unrolled;
+     else if (settings.variant == "avx2") settings.options.filter = experiment::Filter::avx2;
+     else if (settings.variant == "fused") settings.options.filter = experiment::Filter::fused;
+-    else if (settings.variant != "baseline" && settings.variant != "buffer") {
++    else if (settings.variant != "baseline" && settings.variant != "buffer" &&
++             settings.variant != "bulk-ids") {
+         if (!tree_name(settings.variant) || settings.variant == "default") {
+             throw std::invalid_argument("Nepoznata varijanta");
+         }
+@@ -163,6 +165,8 @@
+     if (settings.diagnostics && settings.mode != parallel::Mode::seq)
+         throw std::invalid_argument("--diagnostics koristi samo uz --mode seq");
+ #endif
++    if (settings.variant == "bulk-ids" && settings.diagnostics)
++        throw std::invalid_argument("--diagnostics nije dostupan za bulk-ids");
+     return settings;
+ }
+ 
+@@ -225,9 +229,10 @@
+ P07_PHASE void query_group(const Tree& tree, const std::vector<typename Tree::box_type>& boxes,
+                           const std::vector<p07::Rect>& queries, const std::vector<unsigned char>& valid,
+                           Rows& rows, experiment::QueryRunner& runner, experiment::Stats* stats,
+-                          std::size_t begin, std::size_t count) {
++                          std::size_t begin, std::size_t count, const p07::BulkIdIndex<Tree>* bulk) {
+     for (std::size_t i = begin; i < begin + count; ++i) {
+-        runner.query(tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
++        if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
++        else runner.query(tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
+     }
+ }
+ 
+@@ -237,11 +242,13 @@
+                                    const std::vector<p07::Rect>& queries,
+                                    const std::vector<unsigned char>& valid, Rows& rows,
+                                    std::vector<experiment::QueryRunner>& runners,
+-                                   const Settings& settings, std::size_t begin, int count) {
++                                   const Settings& settings, std::size_t begin, int count,
++                                   const p07::BulkIdIndex<Tree>* bulk) {
+     return parallel::for_each_query(settings.mode, static_cast<int>(runners.size()), count, settings.chunk,
+         [&](int worker, int offset) {
+             const std::size_t i = begin + offset;
+-            runners[worker].query(tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
++            if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
++            else runners[worker].query(tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
+         });
+ }
+ #endif
+@@ -268,7 +275,9 @@
+         valid.push_back(p07::ispravan(rectangle));
+     }
+     Rows rows(queries.size());
+-    experiment::QueryRunner runner(points.size(), settings.options);
++    const bool use_bulk = settings.variant == "bulk-ids";
++    const std::size_t scratch_points = use_bulk ? 0 : points.size();
++    experiment::QueryRunner runner(scratch_points, settings.options);
+ #ifdef P07_PARALLEL_BATCH
+     std::vector<experiment::QueryRunner> runners;
+     if (settings.mode != parallel::Mode::seq) {
+@@ -276,22 +285,23 @@
+         runners.reserve(workers);
+         runners.push_back(std::move(runner));
+         for (int worker = 1; worker < workers; ++worker)
+-            runners.emplace_back(points.size(), settings.options);
++            runners.emplace_back(scratch_points, settings.options);
+     }
+ #endif
+     result.prep_ms = milliseconds(start);
+     auto* stats = settings.diagnostics ? &result.stats : nullptr;
+ 
+     std::unique_ptr<Tree> tree;
++    std::unique_ptr<p07::BulkIdIndex<Tree>> bulk;
+     const auto process_group = [&](int group, experiment::Stats* active_stats) {
+         const std::size_t begin = group * group_size;
+ #ifdef P07_PARALLEL_BATCH
+         if (settings.mode != parallel::Mode::seq) {
+             return parallel_query_group(*tree, boxes, queries, valid, rows, runners, settings,
+-                                        begin, settings.input.M);
+-        }
+-#endif
+-        query_group(*tree, boxes, queries, valid, rows, runner, active_stats, begin, group_size);
++                                        begin, settings.input.M, bulk.get());
++        }
++#endif
++        query_group(*tree, boxes, queries, valid, rows, runner, active_stats, begin, group_size, bulk.get());
+         return group_size ? 1 : 0;
+     };
+     for (int group = 0; group < settings.groups; ++group) {
+@@ -300,6 +310,7 @@
+             tree.reset();
+             tree = std::make_unique<Tree>();
+             build_tree(*tree, converted);
++            if (use_bulk) bulk = std::make_unique<p07::BulkIdIndex<Tree>>(*tree);
+             result.build_ms += milliseconds(build_start);
+             ++result.builds;
+         }
+@@ -353,6 +364,12 @@
+         }
+     };
+     Tree tree;
++    const auto verify_bulk_ids = [&] {
++        const p07::BulkIdIndex<Tree> bulk(tree);
++        for (std::size_t i = 0; i < queries.size(); ++i)
++            bulk.query(queries[i], p07::ispravan(queries[i]), rows[i]);
++        return verify_ids(points, queries, rows);
++    };
+     auto input = psi_points(points);
+     build_tree(tree, input);
+     query_all(tree);
+@@ -362,12 +379,14 @@
+         return false;
+     }
+ 
++    if (!verify_bulk_ids()) return false;
++
+     // Novi ulaz iste velicine zahtijeva novu gradnju, a vektori rezultata se koriste ponovo.
+     for (auto& p : points) p.x += 5;
+     input = psi_points(points);
+     build_tree(tree, input);
+     query_all(tree);
+-    return verify_ids(points, queries, rows);
++    return verify_ids(points, queries, rows) && verify_bulk_ids();
+ }
+ 
+ bool self_test() {
+@@ -490,7 +509,7 @@
+                      "psi_seq_next"
+ #endif
+                      " [--n N] [--m M] [--groups B] [--w W] [--dist uniform|clustered] [--seed S]\n"
+-                     "  [--variant baseline|buffer|unroll|avx2|fused] [--tree default|rotate|spatial|leaf16|leaf64]\n"
++                     "  [--variant baseline|buffer|unroll|avx2|fused|bulk-ids] [--tree default|rotate|spatial|leaf16|leaf64]\n"
+                      "  [--capacity C] [--growth 2|1.5] [--tree-life reuse|rebuild] [--format csv|text]\n"
+                      "  [--no-check] [--diagnostics] [--profile-repeats R]\n"
+ #ifdef P07_PARALLEL_BATCH

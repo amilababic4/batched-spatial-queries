@@ -11,9 +11,17 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "psi_seq_experiments.h"
+#include "psi_bulk_ids.h"
+#include "psi_grid_ids.h"
+
+#ifdef P07_PARALLEL_BATCH
+#include "psi_parallel.h"
+namespace parallel = p07::parallel;
+#endif
 
 namespace {
 
@@ -32,6 +40,13 @@ struct Settings {
     bool check = true;
     bool csv = false;
     bool diagnostics = false;
+#ifdef P07_PARALLEL_BATCH
+    parallel::Mode mode = parallel::Mode::seq;
+    std::string_view mode_name = "seq";
+    int threads = 1;
+    int chunk = 16;
+#endif
+    int grid_side = 128;
 };
 
 struct Measurement {
@@ -41,6 +56,9 @@ struct Measurement {
     double remaining_ms = 0;
     double total_ms = 0;
     int builds = 0;
+#ifdef P07_PARALLEL_BATCH
+    int actual_threads = 0;
+#endif
     std::uint64_t hits = 0;
     std::uint64_t checksum = 0;
     std::string_view verified = "skipped";
@@ -104,14 +122,29 @@ Settings parse(int argc, char** argv) {
         } else if (flag == "--format") {
             if (value != "csv" && value != "text") throw std::invalid_argument("--format prihvata csv ili text");
             settings.csv = value == "csv";
-        } else if (flag == "--profile-repeats") settings.profile_repeats = number<int>(value, flag);
+        } else if (flag == "--grid-size") settings.grid_side = number<int>(value, flag);
+        else if (flag == "--profile-repeats") settings.profile_repeats = number<int>(value, flag);
+#ifdef P07_PARALLEL_BATCH
+        else if (flag == "--threads") settings.threads = number<int>(value, flag);
+        else if (flag == "--chunk") settings.chunk = number<int>(value, flag);
+        else if (flag == "--mode") {
+            settings.mode_name = value;
+            if (value == "seq") settings.mode = parallel::Mode::seq;
+            else if (value == "omp-static") settings.mode = parallel::Mode::omp_static;
+            else if (value == "omp-dynamic") settings.mode = parallel::Mode::omp_dynamic;
+            else if (value == "threads") settings.mode = parallel::Mode::threads;
+            else throw std::invalid_argument("Nepoznat nacin rasporedjivanja");
+        }
+#endif
         else throw std::invalid_argument("Nepoznat argument " + std::string(flag));
     }
 
     if (settings.variant == "unroll") settings.options.filter = experiment::Filter::unrolled;
     else if (settings.variant == "avx2") settings.options.filter = experiment::Filter::avx2;
     else if (settings.variant == "fused") settings.options.filter = experiment::Filter::fused;
-    else if (settings.variant != "baseline" && settings.variant != "buffer") {
+    else if (settings.variant != "baseline" && settings.variant != "buffer" &&
+             settings.variant != "bulk-ids" && settings.variant != "bulk-simd" && settings.variant != "bulk-local" &&
+             settings.variant != "bulk-local-simd" && settings.variant != "grid-ids") {
         if (!tree_name(settings.variant) || settings.variant == "default") {
             throw std::invalid_argument("Nepoznata varijanta");
         }
@@ -126,10 +159,21 @@ Settings parse(int argc, char** argv) {
         settings.options.initial_capacity == 0) {
         throw std::invalid_argument("Neispravna sirina, raspodjela ili kapacitet");
     }
+    if (settings.grid_side < 32 || settings.grid_side > 512 ||
+        (settings.grid_side & (settings.grid_side - 1)) != 0)
+        throw std::invalid_argument("--grid-size mora biti 32, 64, 128, 256 ili 512");
     if (settings.profile_repeats < 1 ||
         (settings.profile_repeats > 1 && (settings.check || settings.rebuild))) {
         throw std::invalid_argument("Profilna ponavljanja zahtijevaju --no-check i --tree-life reuse");
     }
+#ifdef P07_PARALLEL_BATCH
+    if (settings.threads < 1 || settings.chunk < 1)
+        throw std::invalid_argument("Broj niti i velicina bloka moraju biti pozitivni");
+    if (settings.diagnostics && settings.mode != parallel::Mode::seq)
+        throw std::invalid_argument("--diagnostics koristi samo uz --mode seq");
+#endif
+    if ((settings.variant == "bulk-ids" || settings.variant == "bulk-simd" || settings.variant == "bulk-local" || settings.variant == "bulk-local-simd" || settings.variant == "grid-ids") && settings.diagnostics)
+        throw std::invalid_argument("--diagnostics nije dostupan za bulk i grid varijante");
     return settings;
 }
 
@@ -189,13 +233,74 @@ P07_PHASE void build_tree(Tree& tree, parlay::sequence<experiment::Point>& point
 }
 
 template<class Tree>
-P07_PHASE void query_group(const Tree& tree, const std::vector<typename Tree::box_type>& boxes,
+P07_PHASE void query_group(const Tree* tree, const std::vector<typename Tree::box_type>& boxes,
                           const std::vector<p07::Rect>& queries, const std::vector<unsigned char>& valid,
                           Rows& rows, experiment::QueryRunner& runner, experiment::Stats* stats,
-                          std::size_t begin, std::size_t count) {
-    for (std::size_t i = begin; i < begin + count; ++i) {
-        runner.query(tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
+                          std::size_t begin, std::size_t count, const p07::BulkIdIndex<Tree>* bulk,
+                          const std::size_t* ordered, const p07::GridIdIndex* grid) {
+    for (std::size_t offset = begin; offset < begin + count; ++offset) {
+        const auto i = ordered ? ordered[offset] : offset;
+        if (grid) grid->query(queries[i], valid[i] != 0, rows[i]);
+        else if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
+        else runner.query(*tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
     }
+}
+
+#ifdef P07_PARALLEL_BATCH
+template<class Tree>
+P07_PHASE int parallel_query_group(const Tree* tree, const std::vector<typename Tree::box_type>& boxes,
+                                   const std::vector<p07::Rect>& queries,
+                                   const std::vector<unsigned char>& valid, Rows& rows,
+                                   std::vector<experiment::QueryRunner>& runners,
+                                   const Settings& settings, std::size_t begin, int count,
+                                   const p07::BulkIdIndex<Tree>* bulk, const std::size_t* ordered, const p07::GridIdIndex* grid) {
+    return parallel::for_each_query(settings.mode, static_cast<int>(runners.size()), count, settings.chunk,
+        [&](int worker, int offset) {
+            const auto pos = begin + offset;
+            const auto i = ordered ? ordered[pos] : pos;
+            if (grid) grid->query(queries[i], valid[i] != 0, rows[i]);
+            else if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
+            else runners[worker].query(*tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
+        });
+}
+#endif
+
+// Interleave bits of the two coordinates to sort nearby queries together.
+std::uint32_t spread_bits(std::uint32_t value) {
+    value = (value | value << 8) & 0x00ff00ff;
+    value = (value | value << 4) & 0x0f0f0f0f;
+    value = (value | value << 2) & 0x33333333;
+    return (value | value << 1) & 0x55555555;
+}
+
+P07_PHASE std::vector<std::size_t> sortiraj_upite_po_prostoru(const std::vector<p07::Rect>& queries,
+                                               std::size_t group_size) {
+    std::vector<std::uint32_t> keys;
+    keys.reserve(queries.size());
+    for (const auto& r : queries) {
+        // The benchmark generator uses the unit square.
+        const auto x = static_cast<std::uint32_t>((r.xmin + r.xmax) * 32767.5);
+        const auto y = static_cast<std::uint32_t>((r.ymin + r.ymax) * 32767.5);
+        keys.push_back(spread_bits(x) | (spread_bits(y) << 1));
+    }
+
+    std::vector<std::size_t> order(queries.size());
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    for (std::size_t i = 0; i < order.size(); i += group_size) {
+        std::sort(order.begin() + i, order.begin() + i + group_size,
+                  [&](auto a, auto b) { return keys[a] < keys[b]; });
+    }
+    return order;
+}
+
+template<class Tree>
+P07_PHASE std::unique_ptr<p07::BulkIdIndex<Tree>> izgradi_indeks_id(const Tree& tree, bool simd) {
+    return std::make_unique<p07::BulkIdIndex<Tree>>(tree, simd);
+}
+
+P07_PHASE std::unique_ptr<p07::GridIdIndex> izgradi_grid(
+    const std::vector<p07::Point>& points, int side) {
+    return std::make_unique<p07::GridIdIndex>(points, side);
 }
 
 #undef P07_PHASE
@@ -210,32 +315,71 @@ Measurement run(const Settings& settings) {
     std::vector<p07::Point> points;
     std::vector<p07::Rect> queries;
     p07::generisi(input, points, queries);
-    auto converted = psi_points(points);
+    const bool use_grid = settings.variant == "grid-ids";
+    auto converted = use_grid ? parlay::sequence<experiment::Point>{} : psi_points(points);
     std::vector<typename Tree::box_type> boxes;
     std::vector<unsigned char> valid;
     boxes.reserve(queries.size());
     valid.reserve(queries.size());
     for (const auto& rectangle : queries) {
-        boxes.push_back(box_for<Tree>(rectangle));
+        if (!use_grid) boxes.push_back(box_for<Tree>(rectangle));
         valid.push_back(p07::ispravan(rectangle));
     }
     Rows rows(queries.size());
-    experiment::QueryRunner runner(points.size(), settings.options);
+    const bool use_simd = settings.variant == "bulk-simd" || settings.variant == "bulk-local-simd";
+    const bool use_local = use_grid || settings.variant == "bulk-local" || settings.variant == "bulk-local-simd";
+    const bool use_bulk = !use_grid && (settings.variant == "bulk-ids" || use_simd || use_local);
+    const std::size_t scratch_points = (use_bulk || use_grid) ? 0 : points.size();
+    experiment::QueryRunner runner(scratch_points, settings.options);
+#ifdef P07_PARALLEL_BATCH
+    std::vector<experiment::QueryRunner> runners;
+    if (settings.mode != parallel::Mode::seq) {
+        const int workers = parallel::workers_for(settings.mode, settings.threads, settings.input.M);
+        runners.reserve(workers);
+        runners.push_back(std::move(runner));
+        for (int worker = 1; worker < workers; ++worker)
+            runners.emplace_back(scratch_points, settings.options);
+    }
+#endif
+    const auto order = use_local ? sortiraj_upite_po_prostoru(queries, group_size) : std::vector<std::size_t>{};
+    const auto* ordered = order.empty() ? nullptr : order.data();
     result.prep_ms = milliseconds(start);
     auto* stats = settings.diagnostics ? &result.stats : nullptr;
 
     std::unique_ptr<Tree> tree;
+    std::unique_ptr<p07::BulkIdIndex<Tree>> bulk;
+    std::unique_ptr<p07::GridIdIndex> grid;
+    const auto process_group = [&](int group, experiment::Stats* active_stats) {
+        const std::size_t begin = group * group_size;
+#ifdef P07_PARALLEL_BATCH
+        if (settings.mode != parallel::Mode::seq) {
+            return parallel_query_group(tree.get(), boxes, queries, valid, rows, runners, settings,
+                                        begin, settings.input.M, bulk.get(), ordered, grid.get());
+        }
+#endif
+        query_group(tree.get(), boxes, queries, valid, rows, runner, active_stats, begin, group_size, bulk.get(), ordered, grid.get());
+        return group_size ? 1 : 0;
+    };
     for (int group = 0; group < settings.groups; ++group) {
         if (group == 0 || settings.rebuild) {
             const auto build_start = Clock::now();
-            tree.reset();
-            tree = std::make_unique<Tree>();
-            build_tree(*tree, converted);
+            if (use_grid) {
+                grid = izgradi_grid(points, settings.grid_side);
+            } else {
+                tree.reset();
+                tree = std::make_unique<Tree>();
+                build_tree(*tree, converted);
+                if (use_bulk) bulk = izgradi_indeks_id(*tree, use_simd);
+            }
             result.build_ms += milliseconds(build_start);
             ++result.builds;
         }
         const auto query_start = Clock::now();
-        query_group(*tree, boxes, queries, valid, rows, runner, stats, group * group_size, group_size);
+#ifdef P07_PARALLEL_BATCH
+        result.actual_threads = std::max(result.actual_threads, process_group(group, stats));
+#else
+        process_group(group, stats);
+#endif
         const double elapsed = milliseconds(query_start);
         if (group == 0) result.first_ms = elapsed;
         else result.remaining_ms += elapsed;
@@ -245,7 +389,7 @@ Measurement run(const Settings& settings) {
     // Extra replays give the profiler enough query samples, outside the reported sample.
     for (int repeat = 1; repeat < settings.profile_repeats; ++repeat) {
         for (int group = 0; group < settings.groups; ++group) {
-            query_group(*tree, boxes, queries, valid, rows, runner, nullptr, group * group_size, group_size);
+            process_group(group, nullptr);
         }
     }
     if (settings.check) result.verified = verify_ids(points, queries, rows) ? "ok" : "failed";
@@ -280,6 +424,12 @@ bool verify_edge_cases(experiment::Filter filter) {
         }
     };
     Tree tree;
+    const auto verify_bulk_ids = [&](bool packed) {
+        const p07::BulkIdIndex<Tree> bulk(tree, packed);
+        for (std::size_t i = 0; i < queries.size(); ++i)
+            bulk.query(queries[i], p07::ispravan(queries[i]), rows[i]);
+        return verify_ids(points, queries, rows);
+    };
     auto input = psi_points(points);
     build_tree(tree, input);
     query_all(tree);
@@ -289,12 +439,14 @@ bool verify_edge_cases(experiment::Filter filter) {
         return false;
     }
 
+    if (!verify_bulk_ids(false) || !verify_bulk_ids(true)) return false;
+
     // Novi ulaz iste velicine zahtijeva novu gradnju, a vektori rezultata se koriste ponovo.
     for (auto& p : points) p.x += 5;
     input = psi_points(points);
     build_tree(tree, input);
     query_all(tree);
-    return verify_ids(points, queries, rows);
+    return verify_ids(points, queries, rows) && verify_bulk_ids(false) && verify_bulk_ids(true);
 }
 
 bool self_test() {
@@ -339,8 +491,11 @@ void output(const Settings& settings, const Measurement& result) {
         std::cout << "variant,tree,capacity,growth,tree_life,n,m,groups,dist,w,seed,builds,prep_ms,"
                      "build_ms,first_ms,remaining_ms,query_ms,total_ms,us_per_query,qps,hits,checksum,verified,"
                      "expansions,retries,peak_capacity,candidates,leaf_visits,interior_visits,traversal_ms,"
-                     "filter_ms,avx2,profile_repeats\n"
-                  << std::setprecision(17) << settings.variant << ',' << settings.tree << ','
+                     "filter_ms,avx2,profile_repeats"
+#ifdef P07_PARALLEL_BATCH
+                     ",mode,requested_threads,actual_threads,chunk"
+#endif
+                  << '\n' << std::setprecision(17) << settings.variant << ',' << settings.tree << ','
                   << settings.options.initial_capacity << ',' << growth << ',' << tree_life << ',' << s.N << ','
                   << s.M << ',' << settings.groups << ',' << s.dist << ',' << s.w << ',' << s.seed << ','
                   << result.builds << ',' << result.prep_ms << ',' << result.build_ms << ',' << result.first_ms
@@ -349,7 +504,12 @@ void output(const Settings& settings, const Measurement& result) {
                   << result.stats.expansions << ',' << result.stats.retries << ',' << result.stats.peak_capacity
                   << ',' << result.stats.candidates << ',' << result.stats.leaf_visits << ','
                   << result.stats.interior_visits << ',' << result.stats.traversal_ms << ','
-                  << result.stats.filter_ms << ',' << (avx2 ? 1 : 0) << ',' << settings.profile_repeats << '\n';
+                  << result.stats.filter_ms << ',' << (avx2 ? 1 : 0) << ',' << settings.profile_repeats
+#ifdef P07_PARALLEL_BATCH
+                  << ',' << settings.mode_name << ',' << settings.threads << ',' << result.actual_threads
+                  << ',' << (settings.mode == parallel::Mode::omp_dynamic ? settings.chunk : 0)
+#endif
+                  << '\n';
         return;
     }
 
@@ -360,7 +520,11 @@ void output(const Settings& settings, const Measurement& result) {
               << "Sirina pravougaonika:         " << s.w << '\n'
               << "Raspodjela / seed:            " << s.dist << " / " << s.seed << '\n'
               << "Grupa upita / izgradnji:      " << settings.groups << " / " << result.builds << '\n'
+#ifdef P07_PARALLEL_BATCH
+              << "Nacin / stvarni broj niti:    " << settings.mode_name << " / " << result.actual_threads << '\n'
+#else
               << "Broj niti:                    1\n"
+#endif
               << "Pocetni kapacitet / rast:     " << settings.options.initial_capacity << " / " << growth << '\n'
               << "\n-------------------- VRIJEME (jedan prolaz) --------------------\n" << std::fixed
               << std::setprecision(3)
@@ -398,10 +562,21 @@ void output(const Settings& settings, const Measurement& result) {
 
 int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--help") {
-        std::cout << "psi_seq_next [--n N] [--m M] [--groups B] [--w W] [--dist uniform|clustered] [--seed S]\n"
-                     "  [--variant baseline|buffer|unroll|avx2|fused] [--tree default|rotate|spatial|leaf16|leaf64]\n"
+        std::cout <<
+#ifdef P07_PARALLEL_BATCH
+                     "psi_parallel"
+#else
+                     "psi_seq_next"
+#endif
+                     " [--n N] [--m M] [--groups B] [--w W] [--dist uniform|clustered] [--seed S]\n"
+                     "  [--variant baseline|buffer|unroll|avx2|fused|bulk-ids|bulk-simd|bulk-local|bulk-local-simd|grid-ids] [--tree default|rotate|spatial|leaf16|leaf64]\n"
+                     "  [--grid-size 32|64|128|256|512]\n"
                      "  [--capacity C] [--growth 2|1.5] [--tree-life reuse|rebuild] [--format csv|text]\n"
-                     "  [--no-check] [--diagnostics] [--profile-repeats R]\n";
+                     "  [--no-check] [--diagnostics] [--profile-repeats R]\n"
+#ifdef P07_PARALLEL_BATCH
+                     "  [--mode seq|omp-static|omp-dynamic|threads] [--threads T] [--chunk C]\n"
+#endif
+                     ;
         return 0;
     }
     try {

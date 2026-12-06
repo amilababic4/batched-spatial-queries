@@ -58,6 +58,16 @@ if(P07_PROFILE_MARKERS)
   target_compile_definitions(psi_seq_next PRIVATE P07_PROFILE_MARKERS)
 endif()
 
+# Isti optimizovani PSI kod za sekvencijalnu i paralelne varijante grupe upita.
+add_executable(psi_parallel src/psi_seq_next.cpp)
+target_include_directories(psi_parallel PRIVATE src)
+target_link_libraries(psi_parallel PRIVATE PSI::PSI Threads::Threads OpenMP::OpenMP_CXX)
+target_compile_options(psi_parallel PRIVATE -O3)
+target_compile_definitions(psi_parallel PRIVATE PARLAY_SEQUENTIAL P07_PARALLEL_BATCH)
+if(P07_PROFILE_MARKERS)
+  target_compile_definitions(psi_parallel PRIVATE P07_PROFILE_MARKERS P07_PROFILE_PHASES)
+endif()
+
 # psi_omp: nasa OpenMP petlja; Parlay iskljucen da se dva rasporedjivaca ne mijesaju
 target_compile_definitions(psi_omp PRIVATE P07_OPENMP PARLAY_SEQUENTIAL)
 target_link_libraries(psi_omp PRIVATE OpenMP::OpenMP_CXX)
@@ -86,3 +96,17 @@ add_test(NAME psi_seq_next_rubni COMMAND psi_seq_next --self-test)
 add_test(NAME psi_seq_next_ponovna_upotreba COMMAND psi_seq_next --n 1500 --m 9 --groups 7)
 add_test(NAME psi_seq_next_ponovna_gradnja COMMAND psi_seq_next --n 1500 --m 9 --groups 7 --tree-life rebuild)
 add_test(NAME psi_seq_next_prazno COMMAND psi_seq_next --n 0 --m 0 --groups 7)
+
+foreach(mode seq omp-static omp-dynamic threads)
+  add_test(NAME psi_parallel_${mode} COMMAND psi_parallel --mode ${mode}
+    --threads 4 --n 2273 --m 69 --groups 3 --dist clustered --w 0.12)
+endforeach()
+add_test(NAME psi_parallel_fused COMMAND psi_parallel --mode omp-dynamic
+  --threads 4 --n 1500 --m 17 --groups 3 --tree-life rebuild --variant fused)
+add_test(NAME psi_parallel_prazno COMMAND psi_parallel --mode threads
+  --threads 4 --n 0 --m 0 --groups 3)
+
+add_test(NAME psi_grid_grupisano COMMAND psi_parallel --variant grid-ids --grid-size 128
+  --n 12000 --m 73 --groups 3 --w 0.1 --dist clustered --mode omp-dynamic --threads 4)
+add_test(NAME psi_grid_prazno COMMAND psi_parallel --variant grid-ids --grid-size 256
+  --n 0 --m 73 --groups 3 --w 0)

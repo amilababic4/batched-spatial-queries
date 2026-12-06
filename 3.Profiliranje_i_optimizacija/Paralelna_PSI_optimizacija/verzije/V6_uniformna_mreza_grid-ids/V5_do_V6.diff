@@ -1,0 +1,326 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -105,3 +105,8 @@
+   --threads 4 --n 1500 --m 17 --groups 3 --tree-life rebuild --variant fused)
+ add_test(NAME psi_parallel_prazno COMMAND psi_parallel --mode threads
+   --threads 4 --n 0 --m 0 --groups 3)
++
++add_test(NAME psi_grid_grupisano COMMAND psi_parallel --variant grid-ids --grid-size 128
++  --n 12000 --m 73 --groups 3 --w 0.1 --dist clustered --mode omp-dynamic --threads 4)
++add_test(NAME psi_grid_prazno COMMAND psi_parallel --variant grid-ids --grid-size 256
++  --n 0 --m 73 --groups 3 --w 0)
+--- /dev/null
++++ b/src/psi_grid_ids.h
+@@ -0,0 +1,123 @@
++#pragma once
++
++#include "common/podaci.h"
++
++#include <algorithm>
++#include <cstddef>
++#include <numeric>
++#include <vector>
++
++#if defined(P07_PROFILE_PHASES) && (defined(__GNUC__) || defined(__clang__))
++#define P07_GRID_PHASE __attribute__((noinline))
++#elif defined(P07_PROFILE_PHASES) && defined(_MSC_VER)
++#define P07_GRID_PHASE __declspec(noinline)
++#else
++#define P07_GRID_PHASE
++#endif
++
++namespace p07 {
++
++extern "C" P07_GRID_PHASE inline void p07_grid_provjeri_rub(
++    const Point* points, std::size_t count, const Rect& r, std::vector<int>& out) {
++    for (std::size_t i = 0; i < count; ++i)
++        if (unutra(points[i].x, points[i].y, r)) out.push_back(points[i].id);
++}
++
++extern "C" P07_GRID_PHASE inline void p07_grid_provjeri_x(
++    const Point* points, std::size_t count, const Rect& r, std::vector<int>& out) {
++    for (std::size_t i = 0; i < count; ++i)
++        if (points[i].x >= r.xmin && points[i].x <= r.xmax) out.push_back(points[i].id);
++}
++
++extern "C" P07_GRID_PHASE inline void p07_grid_provjeri_y(
++    const Point* points, std::size_t count, const Rect& r, std::vector<int>& out) {
++    for (std::size_t i = 0; i < count; ++i)
++        if (points[i].y >= r.ymin && points[i].y <= r.ymax) out.push_back(points[i].id);
++}
++
++extern "C" P07_GRID_PHASE inline void p07_grid_upisi_raspon(
++    const int* first, const int* last, std::vector<int>& out) {
++    if (first != last) out.insert(out.end(), first, last);
++}
++
++inline int grid_bin(double value, int side) {
++    return std::min(side - 1, static_cast<int>(std::clamp(value, 0.0, 1.0) * side));
++}
++
++struct GridView {
++    int side;
++    const std::size_t* offsets;
++    const Point* points;
++    const int* ids;
++    bool empty;
++};
++
++template<auto Filter>
++inline void provjeri_raspon_celija(const GridView& grid, int first, int end,
++                                   const Rect& r, std::vector<int>& out) {
++    const auto begin = grid.offsets[first], count = grid.offsets[end] - begin;
++    if (count != 0) Filter(grid.points + begin, count, r, out);
++}
++
++extern "C" P07_GRID_PHASE inline void p07_grid_obradi_upit(
++    const GridView& grid, const Rect& r, bool valid, std::vector<int>& out) {
++    out.clear();
++    if (!valid || grid.empty || r.xmax < 0 || r.xmin > 1 || r.ymax < 0 || r.ymin > 1)
++        return;
++
++    const int x0 = grid_bin(r.xmin, grid.side), x1 = grid_bin(r.xmax, grid.side);
++    const int y0 = grid_bin(r.ymin, grid.side), y1 = grid_bin(r.ymax, grid.side);
++    for (int y = y0; y <= y1; ++y) {
++        const int row = y * grid.side;
++        if (y == y0 || y == y1) {
++            provjeri_raspon_celija<p07_grid_provjeri_rub>(grid, row + x0, row + x0 + 1, r, out);
++            if (x0 != x1) {
++                provjeri_raspon_celija<p07_grid_provjeri_y>(grid, row + x0 + 1, row + x1, r, out);
++                provjeri_raspon_celija<p07_grid_provjeri_rub>(grid, row + x1, row + x1 + 1, r, out);
++            }
++        } else {
++            provjeri_raspon_celija<p07_grid_provjeri_x>(grid, row + x0, row + x0 + 1, r, out);
++            if (x0 != x1) {
++                p07_grid_upisi_raspon(grid.ids + grid.offsets[row + x0 + 1],
++                                      grid.ids + grid.offsets[row + x1], out);
++                provjeri_raspon_celija<p07_grid_provjeri_x>(grid, row + x1, row + x1 + 1, r, out);
++            }
++        }
++    }
++}
++
++class GridIdIndex {
++public:
++    // The P07 generator produces points in [0, 1]. Power-of-two grid sizes
++    // represent cell boundaries exactly. Only boundary cells need filtering.
++    GridIdIndex(const std::vector<Point>& points, int side)
++        : side_(side), offsets_(side * side + 1), points_(points.size()), ids_(points.size()) {
++        for (const auto& point : points) ++offsets_[cell(point.x, point.y) + 1];
++        std::partial_sum(offsets_.begin(), offsets_.end(), offsets_.begin());
++        auto cursors = offsets_;
++        for (const auto& point : points) {
++            const auto pos = cursors[cell(point.x, point.y)]++;
++            points_[pos] = point;
++            ids_[pos] = point.id;
++        }
++    }
++
++    void query(const Rect& r, bool valid, std::vector<int>& out) const {
++        p07_grid_obradi_upit({side_, offsets_.data(), points_.data(), ids_.data(), points_.empty()},
++                             r, valid, out);
++    }
++
++private:
++    int cell(double x, double y) const {
++        return grid_bin(y, side_) * side_ + grid_bin(x, side_);
++    }
++
++    int side_;
++    std::vector<std::size_t> offsets_;
++    std::vector<Point> points_;
++    std::vector<int> ids_;
++};
++
++}  // namespace p07
++
++#undef P07_GRID_PHASE
+--- a/src/psi_seq_next.cpp
++++ b/src/psi_seq_next.cpp
+@@ -16,6 +16,7 @@
+ 
+ #include "psi_seq_experiments.h"
+ #include "psi_bulk_ids.h"
++#include "psi_grid_ids.h"
+ 
+ #ifdef P07_PARALLEL_BATCH
+ #include "psi_parallel.h"
+@@ -45,6 +46,7 @@
+     int threads = 1;
+     int chunk = 16;
+ #endif
++    int grid_side = 128;
+ };
+ 
+ struct Measurement {
+@@ -120,7 +122,8 @@
+         } else if (flag == "--format") {
+             if (value != "csv" && value != "text") throw std::invalid_argument("--format prihvata csv ili text");
+             settings.csv = value == "csv";
+-        } else if (flag == "--profile-repeats") settings.profile_repeats = number<int>(value, flag);
++        } else if (flag == "--grid-size") settings.grid_side = number<int>(value, flag);
++        else if (flag == "--profile-repeats") settings.profile_repeats = number<int>(value, flag);
+ #ifdef P07_PARALLEL_BATCH
+         else if (flag == "--threads") settings.threads = number<int>(value, flag);
+         else if (flag == "--chunk") settings.chunk = number<int>(value, flag);
+@@ -141,7 +144,7 @@
+     else if (settings.variant == "fused") settings.options.filter = experiment::Filter::fused;
+     else if (settings.variant != "baseline" && settings.variant != "buffer" &&
+              settings.variant != "bulk-ids" && settings.variant != "bulk-simd" && settings.variant != "bulk-local" &&
+-             settings.variant != "bulk-local-simd") {
++             settings.variant != "bulk-local-simd" && settings.variant != "grid-ids") {
+         if (!tree_name(settings.variant) || settings.variant == "default") {
+             throw std::invalid_argument("Nepoznata varijanta");
+         }
+@@ -156,6 +159,9 @@
+         settings.options.initial_capacity == 0) {
+         throw std::invalid_argument("Neispravna sirina, raspodjela ili kapacitet");
+     }
++    if (settings.grid_side < 32 || settings.grid_side > 512 ||
++        (settings.grid_side & (settings.grid_side - 1)) != 0)
++        throw std::invalid_argument("--grid-size mora biti 32, 64, 128, 256 ili 512");
+     if (settings.profile_repeats < 1 ||
+         (settings.profile_repeats > 1 && (settings.check || settings.rebuild))) {
+         throw std::invalid_argument("Profilna ponavljanja zahtijevaju --no-check i --tree-life reuse");
+@@ -166,8 +172,8 @@
+     if (settings.diagnostics && settings.mode != parallel::Mode::seq)
+         throw std::invalid_argument("--diagnostics koristi samo uz --mode seq");
+ #endif
+-    if ((settings.variant == "bulk-ids" || settings.variant == "bulk-simd" || settings.variant == "bulk-local" || settings.variant == "bulk-local-simd") && settings.diagnostics)
+-        throw std::invalid_argument("--diagnostics nije dostupan za bulk varijante");
++    if ((settings.variant == "bulk-ids" || settings.variant == "bulk-simd" || settings.variant == "bulk-local" || settings.variant == "bulk-local-simd" || settings.variant == "grid-ids") && settings.diagnostics)
++        throw std::invalid_argument("--diagnostics nije dostupan za bulk i grid varijante");
+     return settings;
+ }
+ 
+@@ -227,32 +233,34 @@
+ }
+ 
+ template<class Tree>
+-P07_PHASE void query_group(const Tree& tree, const std::vector<typename Tree::box_type>& boxes,
++P07_PHASE void query_group(const Tree* tree, const std::vector<typename Tree::box_type>& boxes,
+                           const std::vector<p07::Rect>& queries, const std::vector<unsigned char>& valid,
+                           Rows& rows, experiment::QueryRunner& runner, experiment::Stats* stats,
+                           std::size_t begin, std::size_t count, const p07::BulkIdIndex<Tree>* bulk,
+-                          const std::size_t* ordered) {
++                          const std::size_t* ordered, const p07::GridIdIndex* grid) {
+     for (std::size_t offset = begin; offset < begin + count; ++offset) {
+         const auto i = ordered ? ordered[offset] : offset;
+-        if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
+-        else runner.query(tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
++        if (grid) grid->query(queries[i], valid[i] != 0, rows[i]);
++        else if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
++        else runner.query(*tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
+     }
+ }
+ 
+ #ifdef P07_PARALLEL_BATCH
+ template<class Tree>
+-P07_PHASE int parallel_query_group(const Tree& tree, const std::vector<typename Tree::box_type>& boxes,
++P07_PHASE int parallel_query_group(const Tree* tree, const std::vector<typename Tree::box_type>& boxes,
+                                    const std::vector<p07::Rect>& queries,
+                                    const std::vector<unsigned char>& valid, Rows& rows,
+                                    std::vector<experiment::QueryRunner>& runners,
+                                    const Settings& settings, std::size_t begin, int count,
+-                                   const p07::BulkIdIndex<Tree>* bulk, const std::size_t* ordered) {
++                                   const p07::BulkIdIndex<Tree>* bulk, const std::size_t* ordered, const p07::GridIdIndex* grid) {
+     return parallel::for_each_query(settings.mode, static_cast<int>(runners.size()), count, settings.chunk,
+         [&](int worker, int offset) {
+             const auto pos = begin + offset;
+             const auto i = ordered ? ordered[pos] : pos;
+-            if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
+-            else runners[worker].query(tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
++            if (grid) grid->query(queries[i], valid[i] != 0, rows[i]);
++            else if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
++            else runners[worker].query(*tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
+         });
+ }
+ #endif
+@@ -288,6 +296,11 @@
+ template<class Tree>
+ P07_PHASE std::unique_ptr<p07::BulkIdIndex<Tree>> izgradi_indeks_id(const Tree& tree, bool simd) {
+     return std::make_unique<p07::BulkIdIndex<Tree>>(tree, simd);
++}
++
++P07_PHASE std::unique_ptr<p07::GridIdIndex> izgradi_grid(
++    const std::vector<p07::Point>& points, int side) {
++    return std::make_unique<p07::GridIdIndex>(points, side);
+ }
+ 
+ #undef P07_PHASE
+@@ -302,20 +315,21 @@
+     std::vector<p07::Point> points;
+     std::vector<p07::Rect> queries;
+     p07::generisi(input, points, queries);
+-    auto converted = psi_points(points);
++    const bool use_grid = settings.variant == "grid-ids";
++    auto converted = use_grid ? parlay::sequence<experiment::Point>{} : psi_points(points);
+     std::vector<typename Tree::box_type> boxes;
+     std::vector<unsigned char> valid;
+     boxes.reserve(queries.size());
+     valid.reserve(queries.size());
+     for (const auto& rectangle : queries) {
+-        boxes.push_back(box_for<Tree>(rectangle));
++        if (!use_grid) boxes.push_back(box_for<Tree>(rectangle));
+         valid.push_back(p07::ispravan(rectangle));
+     }
+     Rows rows(queries.size());
+     const bool use_simd = settings.variant == "bulk-simd" || settings.variant == "bulk-local-simd";
+-    const bool use_local = settings.variant == "bulk-local" || settings.variant == "bulk-local-simd";
+-    const bool use_bulk = settings.variant == "bulk-ids" || use_simd || use_local;
+-    const std::size_t scratch_points = use_bulk ? 0 : points.size();
++    const bool use_local = use_grid || settings.variant == "bulk-local" || settings.variant == "bulk-local-simd";
++    const bool use_bulk = !use_grid && (settings.variant == "bulk-ids" || use_simd || use_local);
++    const std::size_t scratch_points = (use_bulk || use_grid) ? 0 : points.size();
+     experiment::QueryRunner runner(scratch_points, settings.options);
+ #ifdef P07_PARALLEL_BATCH
+     std::vector<experiment::QueryRunner> runners;
+@@ -334,24 +348,29 @@
+ 
+     std::unique_ptr<Tree> tree;
+     std::unique_ptr<p07::BulkIdIndex<Tree>> bulk;
++    std::unique_ptr<p07::GridIdIndex> grid;
+     const auto process_group = [&](int group, experiment::Stats* active_stats) {
+         const std::size_t begin = group * group_size;
+ #ifdef P07_PARALLEL_BATCH
+         if (settings.mode != parallel::Mode::seq) {
+-            return parallel_query_group(*tree, boxes, queries, valid, rows, runners, settings,
+-                                        begin, settings.input.M, bulk.get(), ordered);
+-        }
+-#endif
+-        query_group(*tree, boxes, queries, valid, rows, runner, active_stats, begin, group_size, bulk.get(), ordered);
++            return parallel_query_group(tree.get(), boxes, queries, valid, rows, runners, settings,
++                                        begin, settings.input.M, bulk.get(), ordered, grid.get());
++        }
++#endif
++        query_group(tree.get(), boxes, queries, valid, rows, runner, active_stats, begin, group_size, bulk.get(), ordered, grid.get());
+         return group_size ? 1 : 0;
+     };
+     for (int group = 0; group < settings.groups; ++group) {
+         if (group == 0 || settings.rebuild) {
+             const auto build_start = Clock::now();
+-            tree.reset();
+-            tree = std::make_unique<Tree>();
+-            build_tree(*tree, converted);
+-            if (use_bulk) bulk = izgradi_indeks_id(*tree, use_simd);
++            if (use_grid) {
++                grid = izgradi_grid(points, settings.grid_side);
++            } else {
++                tree.reset();
++                tree = std::make_unique<Tree>();
++                build_tree(*tree, converted);
++                if (use_bulk) bulk = izgradi_indeks_id(*tree, use_simd);
++            }
+             result.build_ms += milliseconds(build_start);
+             ++result.builds;
+         }
+@@ -550,7 +569,8 @@
+                      "psi_seq_next"
+ #endif
+                      " [--n N] [--m M] [--groups B] [--w W] [--dist uniform|clustered] [--seed S]\n"
+-                     "  [--variant baseline|buffer|unroll|avx2|fused|bulk-ids|bulk-simd|bulk-local|bulk-local-simd] [--tree default|rotate|spatial|leaf16|leaf64]\n"
++                     "  [--variant baseline|buffer|unroll|avx2|fused|bulk-ids|bulk-simd|bulk-local|bulk-local-simd|grid-ids] [--tree default|rotate|spatial|leaf16|leaf64]\n"
++                     "  [--grid-size 32|64|128|256|512]\n"
+                      "  [--capacity C] [--growth 2|1.5] [--tree-life reuse|rebuild] [--format csv|text]\n"
+                      "  [--no-check] [--diagnostics] [--profile-repeats R]\n"
+ #ifdef P07_PARALLEL_BATCH

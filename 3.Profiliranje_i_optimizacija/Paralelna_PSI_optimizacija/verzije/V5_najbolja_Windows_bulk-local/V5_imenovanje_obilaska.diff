@@ -1,0 +1,79 @@
+--- a/src/psi_bulk_ids.h
++++ b/src/psi_bulk_ids.h
+@@ -44,6 +44,30 @@
+     std::copy_n(source, count, destination);
+ }
+ 
++
++struct CvorIndeksa {
++    std::array<double, 4> bounds{};
++    std::size_t first = 0, end = 0;
++    std::size_t left = 0, right = 0;
++};
++
++extern "C" P07_NAMED_PHASE inline void p07_obidji_cvorove(
++    const CvorIndeksa* nodes, const Koordinate* points, const int* ids,
++    std::size_t index, const Rect& r, std::vector<int>& out) {
++    const auto& node = nodes[index];
++    const auto& [xmin, ymin, xmax, ymax] = node.bounds;
++    if (xmax < r.xmin || xmin > r.xmax || ymax < r.ymin || ymin > r.ymax) return;
++    if (xmin >= r.xmin && xmax <= r.xmax && ymin >= r.ymin && ymax <= r.ymax) {
++        p07_upisi_blok_id(out, ids + node.first, ids + node.end);
++        return;
++    }
++    if (node.left || node.right) {
++        if (node.left) p07_obidji_cvorove(nodes, points, ids, node.left, r, out);
++        if (node.right) p07_obidji_cvorove(nodes, points, ids, node.right, r, out);
++    } else {
++        p07_provjeri_tacke_lista(points + node.first, ids + node.first, node.end - node.first, r, out);
++    }
++}
+ 
+ // Flatten the immutable PSI tree and group IDs in depth-first order.
+ // Each subtree can then append its IDs as one contiguous range.
+@@ -83,7 +107,7 @@
+         }
+         if (!packed_) {
+             out.clear();
+-            obidji_cvorove(0, r, out);
++            p07_obidji_cvorove(nodes_.data(), coordinates_.data(), ids_.data(), 0, r, out);
+             return;
+         }
+ 
+@@ -103,11 +127,7 @@
+     using Leaf = typename Tree::leaf_type;
+     using Inner = typename Tree::interior_type;
+ 
+-    struct Entry {
+-        std::array<double, 4> bounds{};
+-        std::size_t first = 0, end = 0;
+-        std::size_t left = 0, right = 0;
+-    };
++    using Entry = CvorIndeksa;
+ 
+     // Adjacent accepted ranges are emitted with a single vector insertion.
+     class IdRanges {
+@@ -200,23 +220,6 @@
+         return index;
+     }
+ 
+-    P07_NAMED_PHASE void obidji_cvorove(std::size_t index, const Rect& r, std::vector<int>& out) const {
+-        const auto& node = nodes_[index];
+-        const auto& [xmin, ymin, xmax, ymax] = node.bounds;
+-        if (xmax < r.xmin || xmin > r.xmax || ymax < r.ymin || ymin > r.ymax) return;
+-        if (xmin >= r.xmin && xmax <= r.xmax && ymin >= r.ymin && ymax <= r.ymax) {
+-            p07_upisi_blok_id(out, ids_.data() + node.first, ids_.data() + node.end);
+-            return;
+-        }
+-        if (node.left || node.right) {
+-            if (node.left) obidji_cvorove(node.left, r, out);
+-            if (node.right) obidji_cvorove(node.right, r, out);
+-        } else {
+-            p07_provjeri_tacke_lista(coordinates_.data() + node.first, ids_.data() + node.first,
+-                                    node.end - node.first, r, out);
+-        }
+-    }
+-
+     void append_packed_scalar(std::size_t index, const Rect& r, IdRanges& ranges) const {
+         const auto& entry = nodes_[index];
+         const auto& [xmin, ymin, xmax, ymax] = entry.bounds;
