@@ -1,0 +1,284 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -65,7 +65,7 @@
+ target_compile_options(psi_parallel PRIVATE -O3)
+ target_compile_definitions(psi_parallel PRIVATE PARLAY_SEQUENTIAL P07_PARALLEL_BATCH)
+ if(P07_PROFILE_MARKERS)
+-  target_compile_definitions(psi_parallel PRIVATE P07_PROFILE_MARKERS)
++  target_compile_definitions(psi_parallel PRIVATE P07_PROFILE_MARKERS P07_PROFILE_PHASES)
+ endif()
+ 
+ # psi_omp: nasa OpenMP petlja; Parlay iskljucen da se dva rasporedjivaca ne mijesaju
+--- a/src/psi_bulk_ids.h
++++ b/src/psi_bulk_ids.h
+@@ -14,7 +14,36 @@
+ #define P07_PACKED_AVX2 1
+ #endif
+ 
++#if defined(P07_PROFILE_PHASES) && (defined(__GNUC__) || defined(__clang__))
++#define P07_NAMED_PHASE __attribute__((noinline))
++#elif defined(P07_PROFILE_PHASES) && defined(_MSC_VER)
++#define P07_NAMED_PHASE __declspec(noinline)
++#else
++#define P07_NAMED_PHASE
++#endif
++
+ namespace p07 {
++
++struct Koordinate { double x, y; };
++
++// C linkage gives VTune short, stable names without template demangling.
++extern "C" P07_NAMED_PHASE inline void p07_upisi_blok_id(
++    std::vector<int>& out, const int* first, const int* last) {
++    out.insert(out.end(), first, last);
++}
++
++extern "C" P07_NAMED_PHASE inline void p07_provjeri_tacke_lista(
++    const Koordinate* points, const int* ids, std::size_t count,
++    const Rect& rect, std::vector<int>& out) {
++    for (std::size_t i = 0; i < count; ++i)
++        if (unutra(points[i].x, points[i].y, rect)) out.push_back(ids[i]);
++}
++
++extern "C" P07_NAMED_PHASE inline void p07_prepisi_blok_id(
++    const int* source, std::size_t count, int* destination) {
++    std::copy_n(source, count, destination);
++}
++
+ 
+ // Flatten the immutable PSI tree and group IDs in depth-first order.
+ // Each subtree can then append its IDs as one contiguous range.
+@@ -54,7 +83,7 @@
+         }
+         if (!packed_) {
+             out.clear();
+-            append_matches(0, r, out);
++            obidji_cvorove(0, r, out);
+             return;
+         }
+ 
+@@ -74,7 +103,6 @@
+     using Leaf = typename Tree::leaf_type;
+     using Inner = typename Tree::interior_type;
+ 
+-    struct Coordinates { double x, y; };
+     struct Entry {
+         std::array<double, 4> bounds{};
+         std::size_t first = 0, end = 0;
+@@ -109,7 +137,7 @@
+                 // Grow only when the last materialized result did not leave enough slots.
+                 out_.resize(required);
+             }
+-            std::copy_n(ids_ + begin_, count, out_.data() + written_);
++            p07_prepisi_blok_id(ids_ + begin_, count, out_.data() + written_);
+             written_ = required;
+             begin_ = end_;
+         }
+@@ -172,21 +200,20 @@
+         return index;
+     }
+ 
+-    void append_matches(std::size_t index, const Rect& r, std::vector<int>& out) const {
++    P07_NAMED_PHASE void obidji_cvorove(std::size_t index, const Rect& r, std::vector<int>& out) const {
+         const auto& node = nodes_[index];
+         const auto& [xmin, ymin, xmax, ymax] = node.bounds;
+         if (xmax < r.xmin || xmin > r.xmax || ymax < r.ymin || ymin > r.ymax) return;
+         if (xmin >= r.xmin && xmax <= r.xmax && ymin >= r.ymin && ymax <= r.ymax) {
+-            out.insert(out.end(), ids_.data() + node.first, ids_.data() + node.end);
++            p07_upisi_blok_id(out, ids_.data() + node.first, ids_.data() + node.end);
+             return;
+         }
+         if (node.left || node.right) {
+-            if (node.left) append_matches(node.left, r, out);
+-            if (node.right) append_matches(node.right, r, out);
++            if (node.left) obidji_cvorove(node.left, r, out);
++            if (node.right) obidji_cvorove(node.right, r, out);
+         } else {
+-            for (std::size_t i = node.first; i < node.end; ++i) {
+-                if (unutra(coordinates_[i].x, coordinates_[i].y, r)) out.push_back(ids_[i]);
+-            }
++            p07_provjeri_tacke_lista(coordinates_.data() + node.first, ids_.data() + node.first,
++                                    node.end - node.first, r, out);
+         }
+     }
+ 
+@@ -242,8 +269,14 @@
+             return;
+         }
+ 
+-        std::size_t i = node.first;
+-        for (; node.end - i >= 4; i += 4) {
++        provjeri_simd_list(node.first, node.end, r, q, ranges);
++    }
++
++    __attribute__((target("avx2")))
++    P07_NAMED_PHASE void provjeri_simd_list(std::size_t begin, std::size_t end,
++                                           const Rect& r, const SimdRect& q, IdRanges& ranges) const {
++        std::size_t i = begin;
++        for (; end - i >= 4; i += 4) {
+             const auto x = _mm256_loadu_pd(x_.data() + i);
+             const auto y = _mm256_loadu_pd(y_.data() + i);
+             const auto x_inside = _mm256_and_pd(_mm256_cmp_pd(x, q.xmin, _CMP_GE_OQ),
+@@ -261,17 +294,18 @@
+                 }
+             }
+         }
+-        append_boundary(i, node.end, r, ranges);
++        append_boundary(i, end, r, ranges);
+     }
+     bool avx2_ = false;
+ #endif
+     bool packed_;
+     std::vector<double> x_, y_;
+     std::vector<Entry> nodes_;
+-    std::vector<Coordinates> coordinates_;
++    std::vector<Koordinate> coordinates_;
+     std::vector<int> ids_;
+ };
+ 
+ }  // namespace p07
+ 
+ #undef P07_PACKED_AVX2
++#undef P07_NAMED_PHASE
+--- a/src/psi_seq_next.cpp
++++ b/src/psi_seq_next.cpp
+@@ -140,7 +140,8 @@
+     else if (settings.variant == "avx2") settings.options.filter = experiment::Filter::avx2;
+     else if (settings.variant == "fused") settings.options.filter = experiment::Filter::fused;
+     else if (settings.variant != "baseline" && settings.variant != "buffer" &&
+-             settings.variant != "bulk-ids" && settings.variant != "bulk-simd") {
++             settings.variant != "bulk-ids" && settings.variant != "bulk-simd" && settings.variant != "bulk-local" &&
++             settings.variant != "bulk-local-simd") {
+         if (!tree_name(settings.variant) || settings.variant == "default") {
+             throw std::invalid_argument("Nepoznata varijanta");
+         }
+@@ -165,8 +166,8 @@
+     if (settings.diagnostics && settings.mode != parallel::Mode::seq)
+         throw std::invalid_argument("--diagnostics koristi samo uz --mode seq");
+ #endif
+-    if ((settings.variant == "bulk-ids" || settings.variant == "bulk-simd") && settings.diagnostics)
+-        throw std::invalid_argument("--diagnostics nije dostupan za bulk-ids/bulk-simd");
++    if ((settings.variant == "bulk-ids" || settings.variant == "bulk-simd" || settings.variant == "bulk-local" || settings.variant == "bulk-local-simd") && settings.diagnostics)
++        throw std::invalid_argument("--diagnostics nije dostupan za bulk varijante");
+     return settings;
+ }
+ 
+@@ -229,8 +230,10 @@
+ P07_PHASE void query_group(const Tree& tree, const std::vector<typename Tree::box_type>& boxes,
+                           const std::vector<p07::Rect>& queries, const std::vector<unsigned char>& valid,
+                           Rows& rows, experiment::QueryRunner& runner, experiment::Stats* stats,
+-                          std::size_t begin, std::size_t count, const p07::BulkIdIndex<Tree>* bulk) {
+-    for (std::size_t i = begin; i < begin + count; ++i) {
++                          std::size_t begin, std::size_t count, const p07::BulkIdIndex<Tree>* bulk,
++                          const std::size_t* ordered) {
++    for (std::size_t offset = begin; offset < begin + count; ++offset) {
++        const auto i = ordered ? ordered[offset] : offset;
+         if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
+         else runner.query(tree, boxes[i], queries[i], valid[i] != 0, rows[i], stats);
+     }
+@@ -243,15 +246,49 @@
+                                    const std::vector<unsigned char>& valid, Rows& rows,
+                                    std::vector<experiment::QueryRunner>& runners,
+                                    const Settings& settings, std::size_t begin, int count,
+-                                   const p07::BulkIdIndex<Tree>* bulk) {
++                                   const p07::BulkIdIndex<Tree>* bulk, const std::size_t* ordered) {
+     return parallel::for_each_query(settings.mode, static_cast<int>(runners.size()), count, settings.chunk,
+         [&](int worker, int offset) {
+-            const std::size_t i = begin + offset;
++            const auto pos = begin + offset;
++            const auto i = ordered ? ordered[pos] : pos;
+             if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
+             else runners[worker].query(tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
+         });
+ }
+ #endif
++
++// Interleave bits of the two coordinates to sort nearby queries together.
++std::uint32_t spread_bits(std::uint32_t value) {
++    value = (value | value << 8) & 0x00ff00ff;
++    value = (value | value << 4) & 0x0f0f0f0f;
++    value = (value | value << 2) & 0x33333333;
++    return (value | value << 1) & 0x55555555;
++}
++
++P07_PHASE std::vector<std::size_t> sortiraj_upite_po_prostoru(const std::vector<p07::Rect>& queries,
++                                               std::size_t group_size) {
++    std::vector<std::uint32_t> keys;
++    keys.reserve(queries.size());
++    for (const auto& r : queries) {
++        // The benchmark generator uses the unit square.
++        const auto x = static_cast<std::uint32_t>((r.xmin + r.xmax) * 32767.5);
++        const auto y = static_cast<std::uint32_t>((r.ymin + r.ymax) * 32767.5);
++        keys.push_back(spread_bits(x) | (spread_bits(y) << 1));
++    }
++
++    std::vector<std::size_t> order(queries.size());
++    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
++    for (std::size_t i = 0; i < order.size(); i += group_size) {
++        std::sort(order.begin() + i, order.begin() + i + group_size,
++                  [&](auto a, auto b) { return keys[a] < keys[b]; });
++    }
++    return order;
++}
++
++template<class Tree>
++P07_PHASE std::unique_ptr<p07::BulkIdIndex<Tree>> izgradi_indeks_id(const Tree& tree, bool simd) {
++    return std::make_unique<p07::BulkIdIndex<Tree>>(tree, simd);
++}
+ 
+ #undef P07_PHASE
+ 
+@@ -275,8 +312,9 @@
+         valid.push_back(p07::ispravan(rectangle));
+     }
+     Rows rows(queries.size());
+-    const bool use_simd = settings.variant == "bulk-simd";
+-    const bool use_bulk = settings.variant == "bulk-ids" || use_simd;
++    const bool use_simd = settings.variant == "bulk-simd" || settings.variant == "bulk-local-simd";
++    const bool use_local = settings.variant == "bulk-local" || settings.variant == "bulk-local-simd";
++    const bool use_bulk = settings.variant == "bulk-ids" || use_simd || use_local;
+     const std::size_t scratch_points = use_bulk ? 0 : points.size();
+     experiment::QueryRunner runner(scratch_points, settings.options);
+ #ifdef P07_PARALLEL_BATCH
+@@ -289,6 +327,8 @@
+             runners.emplace_back(scratch_points, settings.options);
+     }
+ #endif
++    const auto order = use_local ? sortiraj_upite_po_prostoru(queries, group_size) : std::vector<std::size_t>{};
++    const auto* ordered = order.empty() ? nullptr : order.data();
+     result.prep_ms = milliseconds(start);
+     auto* stats = settings.diagnostics ? &result.stats : nullptr;
+ 
+@@ -299,10 +339,10 @@
+ #ifdef P07_PARALLEL_BATCH
+         if (settings.mode != parallel::Mode::seq) {
+             return parallel_query_group(*tree, boxes, queries, valid, rows, runners, settings,
+-                                        begin, settings.input.M, bulk.get());
+-        }
+-#endif
+-        query_group(*tree, boxes, queries, valid, rows, runner, active_stats, begin, group_size, bulk.get());
++                                        begin, settings.input.M, bulk.get(), ordered);
++        }
++#endif
++        query_group(*tree, boxes, queries, valid, rows, runner, active_stats, begin, group_size, bulk.get(), ordered);
+         return group_size ? 1 : 0;
+     };
+     for (int group = 0; group < settings.groups; ++group) {
+@@ -311,7 +351,7 @@
+             tree.reset();
+             tree = std::make_unique<Tree>();
+             build_tree(*tree, converted);
+-            if (use_bulk) bulk = std::make_unique<p07::BulkIdIndex<Tree>>(*tree, use_simd);
++            if (use_bulk) bulk = izgradi_indeks_id(*tree, use_simd);
+             result.build_ms += milliseconds(build_start);
+             ++result.builds;
+         }
+@@ -510,7 +550,7 @@
+                      "psi_seq_next"
+ #endif
+                      " [--n N] [--m M] [--groups B] [--w W] [--dist uniform|clustered] [--seed S]\n"
+-                     "  [--variant baseline|buffer|unroll|avx2|fused|bulk-ids|bulk-simd] [--tree default|rotate|spatial|leaf16|leaf64]\n"
++                     "  [--variant baseline|buffer|unroll|avx2|fused|bulk-ids|bulk-simd|bulk-local|bulk-local-simd] [--tree default|rotate|spatial|leaf16|leaf64]\n"
+                      "  [--capacity C] [--growth 2|1.5] [--tree-life reuse|rebuild] [--format csv|text]\n"
+                      "  [--no-check] [--diagnostics] [--profile-repeats R]\n"
+ #ifdef P07_PARALLEL_BATCH
