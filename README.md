@@ -6,6 +6,8 @@ Cilj projekta je implementirati i optimizovati grupnu obradu prostornih upita na
 
 Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prostorni indeks koristi se **KD-stablo iz biblioteke PSI** ([SpaceTreeLib](https://github.com/ucrparlay/SpaceTreeLib), git submodule u `reference/psi`), a grupa upita se obrađuje paralelno na CPU-u preko **OpenMP-a** (`static` i `dynamic` raspoređivanje) i **ParlayLib-a**.
 
+[**Profiliranje i optimizacija**](3.Profiliranje_i_optimizacija/) · [Završni izvještaj o paralelnoj optimizaciji (PDF)](3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/01_Izvjestaj/P07_Izvjestaj_optimizacija_i_VTune.pdf)
+
 ## Trenutno stanje
 
 | Dio | Stanje |
@@ -16,9 +18,9 @@ Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prosto
 | Mjerenja po N, M, broju niti i raspodjeli | gotovo: `1.KD-tree_mjerenja/` (skripta, rezultati, grafikoni, izvještaj) |
 | Mjerenja po veličini pravougaonika | gotovo: `2.Testovi_i_velicine/` |
 | Izvještaji | `1.KD-tree_mjerenja/docs/P07_KD-tree_mjerenja.docx` (KD-tree i broj niti), `2.Testovi_i_velicine/docs/P07_testiranje_i_velicine_pravougaonika.docx` (testovi i veličine pravougaonika) |
-| Uniform Grid, SIMD (AVX2) | nije rađeno: umjesto vlastitog Uniform Grida koristi se KD-tree iz PSI biblioteke |
+| Paralelna optimizacija, SIMD i uniformna mreža | [Iteracije V0–V6 i mjerenja](3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/) |
 
-Odstupanje od inicijalnog plana: umjesto vlastitog *Uniform Grid* indeksa izabrano je gotovo, provjereno KD-stablo iz PSI biblioteke, a doprinos projekta je grupna obrada upita, paralelizacija, provjera tačnosti i mjerenja.
+PSI KD-stablo je osnova za poređenje. Završna studija uključuje i vlastiti indeks s uniformnom mrežom. Rezultati obje varijante provjereni su prema brute forceu.
 
 ## Pokretanje (Linux / WSL / GitHub Codespaces)
 

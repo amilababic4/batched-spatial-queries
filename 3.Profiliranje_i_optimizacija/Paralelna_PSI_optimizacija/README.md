@@ -4,6 +4,10 @@ Projekat za predmet Paralelni računarski sistemi, Elektrotehnički fakultet Uni
 
 Program vraća identifikatore 2D tačaka unutar pravougaonih upita. Tačke na granici ulaze u rezultat. Paralelizacija je po upitima. Niti dijele nepromjenjiv prostorni indeks, a rezultat svakog upita upisuje se na njegov izvorni indeks u izlaznom nizu.
 
+**[Završni izvještaj (PDF)](01_Izvjestaj/P07_Izvjestaj_optimizacija_i_VTune.pdf)** · [Dnevnik](01_Izvjestaj/PERF_LOG.md) · [Mjerenja](02_Mjerenja/) · [Grafikoni](03_Grafikoni/) · [Kod po iteracijama](04_Verzije/)
+
+Za Windows demonstraciju odabrana je [V5 · bulk-local](04_Verzije/V5_najbolja_Windows_bulk-local/) s četiri niti. Najbolje zabilježeno VTune vrijeme je **3,870 s**.
+
 ## Iteracije
 
 | Verzija | Promjena |
@@ -53,22 +57,22 @@ Za mrežni profil promijeni samo `--variant bulk-local` u `--variant grid-ids`. 
 
 ## Izvještaj i podaci
 
-- [Dnevnik optimizacija po iteracijama](PERF_LOG.md)
-- [Izvještaj s VTune snimcima i završnim zaključkom](P07_Izvjestaj_optimizacija_i_VTune.pdf)
-- [Windows VTune mjerenja](perf/vtune_windows.csv)
-- [Ranija Linux mjerenja](perf/mjerenja_linux.csv) i [završna Linux mjerenja](perf/mjerenja_zavrsna_linux.csv)
-- [Skripta za ponavljanje Linux mjerenja](perf/mjeri.py)
+- [Dnevnik optimizacija po iteracijama](01_Izvjestaj/PERF_LOG.md)
+- [Izvještaj s VTune snimcima i završnim zaključkom](01_Izvjestaj/P07_Izvjestaj_optimizacija_i_VTune.pdf)
+- [Windows VTune mjerenja](02_Mjerenja/vtune_windows.csv)
+- [Ranija Linux mjerenja](02_Mjerenja/mjerenja_linux.csv) i [završna Linux mjerenja](02_Mjerenja/mjerenja_zavrsna_linux.csv)
+- [Skripta za ponavljanje Linux mjerenja](02_Mjerenja/mjeri.py)
 
 Za ponovno mjerenje bez profilera iz korijena repozitorija:
 
 ```bash
-python3 3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/perf/mjeri.py ./build/psi_parallel mjerenja_ponovljena.csv
+python3 3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/02_Mjerenja/mjeri.py ./build/psi_parallel mjerenja_ponovljena.csv
 ```
 
-![Windows VTune proteklo vrijeme po profilu](grafikoni/windows.png)
+![Windows VTune proteklo vrijeme po profilu](03_Grafikoni/windows.png)
 
-![Linux medijani po fazama](grafikoni/linux.png)
+![Linux medijani po fazama](03_Grafikoni/linux.png)
 
-![Najskuplje funkcije po direktnom CPU vremenu](grafikoni/hotspots.png)
+![Najskuplje funkcije po direktnom CPU vremenu](03_Grafikoni/hotspots.png)
 
-[Sačuvane verzije izvornog koda i poređenja između iteracija](verzije/README.md).
+[Sačuvane verzije izvornog koda i poređenja između iteracija](04_Verzije/README.md).
