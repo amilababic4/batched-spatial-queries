@@ -147,3 +147,5 @@ Za clustered, w=0,1, seed 42, dynamic 16, četiri niti i jedan prolaz medijani u
 Uz sedam grupa gradnja mreže 128 štedi oko 73 ms prema V5, dok upiti koštaju dodatnih 11 ms. **Za ukupno trajanje ove serije prednost ima V6 128.** Svaka kolona ima svoj medijan. Redovi s profile_repeats=20 mjere samo prvi prolaz u query_ms, a wall_ms uključuje sva ponavljanja. Varijante sa različitim širinama i raspodjelama treba filtrirati zasebno.
 
 Dodatna [puna provjera dynamic 16](dynamic-check.csv) za 4 i 8 niti koristi V5 default, seed 42 i glavni ulaz. Oba pokretanja bez opcije --no-check potvrdila su sve ID-jeve. Za ponavljanje koristi komandu najboljeg medijana za sjeme 42 uz izostavljanje --no-check i odgovarajući broj niti. [Omjeri vremena](ratios.csv) daju T4/T8, procentualni pad i T(2L)/T(L) kad postoje obje veličine tima uz isti blok.
+
+[Demonstracija za odbranu, AMD uProf i dodatni VTune grafikoni](DEMO.md)
