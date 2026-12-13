@@ -24,3 +24,7 @@ Vremena 4,140 s i 5,016 s unesena su iz zabilježenih očitanja. Ostala Windows 
 - [V6 – provjera x-koordinate i histogram](../03_Grafikoni/V6_hotspots_histogram.png)
 
 [Sačuvane verzije izvornog koda i poređenja između iteracija](../04_Verzije/README.md).
+
+## Raspored rada na Ryzen 5 2500U · 13.12.2026.
+
+[Nova Windows studija](../../../docs/scaling-2026-12-13-windows/README.md) poredi static, dynamic i guided za V5, uz kontrole na V6. Rezultati za četiri i osam niti mijenjaju redoslijed s drugim sjemenom. Pri 16 niti VTune bilježi veće aktivno čekanje nego pri osam za oba ispitana rasporeda. Mjerenja koriste poseban skup CSV datoteka i 30 prolaza u profileru. Raniji profili sa 100 prolaza ostaju zasebna serija.

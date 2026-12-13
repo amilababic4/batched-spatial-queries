@@ -1,0 +1,17 @@
+profile,mode,threads,passes,elapsed_s,cpu_s,effective_s,spin_s,overhead_s,scheduling_s,serial_s,parallel_s,potential_s,spin_overhead_s,poor_util_wait_s,util_pct,barrier_s
+hotspots-omp-dynamic-16,omp-dynamic,16,30,2.018,6.827,3.518,3.283,0.026,0,,,,,,,1.024
+hotspots-omp-dynamic-2,omp-dynamic,2,30,2.140,3.364,3.272,0.061,0.031,0.031,,,,,,,
+hotspots-omp-dynamic-4,omp-dynamic,4,30,2.482,5.984,4.664,1.270,0.050,0.050,,,,,,,
+hotspots-omp-dynamic-8,omp-dynamic,8,30,1.887,7.333,5.666,1.627,0.040,0.040,,,,,,,
+hotspots-omp-guided-16,omp-guided,16,30,1.815,6.835,4.480,2.331,0.024,0.010,,,,,,,
+hotspots-omp-guided-2,omp-guided,2,30,2.119,3.358,3.266,0.092,0,0,,,,,,,
+hotspots-omp-guided-4,omp-guided,4,30,2.074,5.564,5.249,0.315,0,0,,,,,,,
+hotspots-omp-guided-8,omp-guided,8,30,1.793,7.167,5.412,1.742,0.013,0.013,,,,,,,0.828
+threading-omp-dynamic-16,omp-dynamic,16,30,2.726,,,,,,1.307,1.419,0.171,2.598,0.000,19.7,0.788
+threading-omp-dynamic-2,omp-dynamic,2,30,2.598,,,,,,0.908,1.690,0.015,0.107,0.000,19.4,0.030
+threading-omp-dynamic-4,omp-dynamic,4,30,1.859,,,,,,0.851,1.008,0.034,0.624,0.000,29.0,0.227
+threading-omp-dynamic-8,omp-dynamic,8,30,2.203,,,,,,0.938,1.265,0.101,1.540,0.044,32.8,0.347
+threading-omp-guided-16,omp-guided,16,30,1.960,,,,,,0.877,1.083,0.123,2.782,0.000,28.5,0.706
+threading-omp-guided-2,omp-guided,2,30,2.511,,,,,,0.878,1.633,0.005,0.061,0.000,19.7,0.015
+threading-omp-guided-4,omp-guided,4,30,1.960,,,,,,0.900,1.061,0.019,0.604,0.000,29.0,0.239
+threading-omp-guided-8,omp-guided,8,30,1.911,,,,,,0.901,1.010,0.085,1.825,0.000,35.1,0.489

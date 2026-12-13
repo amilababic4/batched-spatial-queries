@@ -104,3 +104,39 @@ for j,(mode,k) in enumerate([("omp-dynamic",16),("omp-guided",fixed)]):
         ax.set(title=f"{mode} {k}", xlabel="OpenMP ID", ylabel=["Upiti","Aktivno vrijeme (ms)"][i])
 fig.suptitle("V5 · Windows · 8 niti · dijagnostički prolaz kroz 7 grupa")
 fig.savefig(root/"workers.png",dpi=140)
+
+ratios = []
+for key in sorted(data):
+    variant, dist, seed, stage, mode, p, k = key
+    if stage != "confirm" or p != 4:
+        continue
+    def elapsed(n):
+        values = data.get((*key[:-2], n, k))
+        return st.median(values) if values else None
+    if elapsed(8):
+        ratios.append(dict(variant=variant, dist=dist, seed=seed, mode=mode, chunk=k,
+                           t4_t8=elapsed(4)/elapsed(8),
+                           drop_pct=100*(1-elapsed(8)/elapsed(4)),
+                           t2L_tL=elapsed(2*cfg["L"])/elapsed(cfg["L"])
+                           if elapsed(2*cfg["L"]) and elapsed(cfg["L"]) else None))
+save("ratios.csv", ratios)
+
+if (root/"vtune.csv").exists():
+    profiles = read(root/"vtune.csv")
+    fig, ax = plt.subplots(figsize=(8,5),layout="constrained")
+    for mode,k in [("omp-dynamic",16), ("omp-guided",fixed)]:
+        points = sorted((int(r["threads"]),float(r["util_pct"])) for r in profiles
+                        if r["mode"]==mode and r["profile"].startswith("threading") and r["util_pct"])
+        x = [u for p,u in points]
+        y = [st.median(data[main+("confirm",mode,p,k)]) for p,u in points]
+        ax.scatter(x,y,label=f"{mode} {k}",s=55)
+        for (p,u),t in zip(points,y):
+            offset = 7 if mode=="omp-guided" else -13
+            ax.annotate(f"{p} niti",(u,t),xytext=(-34 if p == 16 else 3,offset),textcoords="offset points")
+    ax.set(xlabel="VTune Threading · efektivna iskorištenost CPU-a (%)",
+           ylabel="Medijan upita bez profilera (ms)",
+           title="V5 · Windows · seed 42 · isti parametri, odvojena pokretanja")
+    ax.margins(x=.18,y=.2)
+    ax.grid(alpha=.2)
+    ax.legend()
+    fig.savefig(root/"utilization.png",dpi=140)

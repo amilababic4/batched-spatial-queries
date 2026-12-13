@@ -70,13 +70,13 @@ Ako CIM nije dostupan, dodati `--cores 4 --logical 8` za ovaj laptop. Ponovljena
 | 8 (L) | 124,00 | 120,41 | 126,16 | 126,33 | 128 |
 | 16 (2L) | 135,31 | 129,57 | 132,16 | 132,16 | 1 |
 
-Vrijednosti su medijani query_ms za sjeme 42. Sekvencijalna kontrola je 177,27 ms. Kod dynamic 16 omjer T4/T8 je 1,013, pad vremena 1,29%, a T16/T8 je 1,076. Rasponi su približno 109–144 ms na četiri i 105–173 ms na osam niti. Kod guided 1 odgovarajuće vrijednosti su 1,043, 4,09% i 1,048. Za isto sjeme najniži medijan daje sljedeća komanda.
+Vrijednosti su medijani query_ms za sjeme 42. Sekvencijalna kontrola je 177,27 ms. Kod dynamic 16 omjer T4/T8 je 1,013, pad vremena 1,28%, a T16/T8 je 1,076. Rasponi su približno 109–144 ms na četiri i 105–173 ms na osam niti. Kod guided 1 odgovarajuće vrijednosti su 1,043, 4,09% i 1,048. Za isto sjeme najniži medijan daje sljedeća komanda.
 
 ```powershell
 ./build/psi_parallel.exe --variant bulk-local --mode omp-dynamic --threads 8 --chunk 16 --n 200000 --m 2000 --groups 7 --w 0.1 --seed 42 --dist clustered --tree-life reuse --format csv --no-check
 ```
 
-Za sjeme 73 dynamic 16 prelazi sa 118,45 na 121,44 ms (porast 2,52%), a guided 1 sa 110,41 na 114,80 ms (porast 3,98%). Podešeni guided 4 na četiri niti daje 110,14 ms, a guided 128 na osam niti 128,61 ms. Sa 16 niti dynamic 16 i guided 1 traju 129,84 i 119,74 ms. Oba rasporeda usporavaju u odnosu na osam niti za oba sjemena. Za static na drugom sjemenu medijan se spušta sa 128,86 na 122,92 ms, pa prekomjeran broj niti nema isti efekat u svim slučajevima.
+Za sjeme 73 dynamic 16 prelazi sa 118,45 na 121,44 ms (porast 2,53%), a guided 1 sa 110,41 na 114,80 ms (porast 3,98%). Podešeni guided 4 na četiri niti daje 110,14 ms, a guided 128 na osam niti 128,61 ms. Sa 16 niti dynamic 16 i guided 1 traju 129,84 i 119,74 ms. Oba rasporeda usporavaju u odnosu na osam niti za oba sjemena. Za static na drugom sjemenu medijan se spušta sa 128,86 na 122,92 ms, pa prekomjeran broj niti nema isti efekat u svim slučajevima.
 
 U dijagnostičkom prolazu svih osam niti dobilo je posao u svakoj grupi. Medijan omjera najdužeg i prosječnog aktivnog vremena je 1,80 za static, 1,05 za dynamic 16, 1,09 za guided 1 i 1,24 za guided 128. Veći minimum ovdje povećava neravnomjernost. Statička podjela jednakog broja prostorno sortiranih upita ne izjednačava broj pogodaka. Pri prelasku sa četiri na osam niti ne raste broj fizičkih jezgri. Ovi podaci sami ne mjere zasićenje memorije, frekvenciju ni cijenu dijeljenja izvršnih resursa.
 
@@ -94,3 +94,56 @@ Za V5 i V6 su redovi check u raw.csv potvrdili svih 27.367.400 ID-jeva po varija
 | V6 uniform | 245,36 | 254,43 |
 
 Tabela prikazuje medijane za dynamic 16, seed 42. Na uniformnom ulazu oba indeksa imaju sporije upite na osam niti. Izbor indeksa zavisi i od troška gradnje. Za V5 clustered ubrzanje na četiri niti je 1,458× uz efikasnost 36,45% i 114.775 upita/s. Na osam niti ubrzanje je 1,477× uz efikasnost 18,46% i 116.267 upita/s. Veća propusnost ovdje dolazi uz manju efikasnost po niti.
+
+## VTune · razlika između čekanja i obrade
+
+Svaki red u [vtune.csv](vtune.csv) opisuje zaseban profil sa 30 prolaza. [functions.csv](functions.csv) sadrži prvih 15 funkcija iz svakog Hotspots profila sa vremenom procesora u sekundama. Izvještaji su izdvojeni pomoću `python tools/p07_profiles.py results/nova` poslije profiliranja. Nakon izdvajanja ponovo pokrenuti p07_report.py za grafikon iskorištenosti. Prazna polja znače da odgovarajuća metrika nije ispisana u tom izvještaju. Nula kod uzorkovanja može značiti da aktivnost nije zahvaćena uzorkom.
+
+U profilu hotspots-omp-dynamic-4 vode funkcije p07::unutra (1,078 CPU s), vector::insert (1,066 CPU s) i p07_obidji_cvorove (0,926 CPU s). Prva provjerava pripadnost pravougaoniku, druga upisuje raspone identifikatora, a treća obilazi stablo u psi_bulk_ids.h. U izlazu nema dovoljno podataka za razdvajanje cijene kopiranja od alokacije unutar insert.
+
+| Niti | Hotspots spin dynamic 16 (CPU s) | Hotspots spin guided 1 (CPU s) |
+|---:|---:|---:|
+| 2 | 0,061 | 0,092 |
+| 4 | 1,270 | 0,315 |
+| 8 | 1,627 | 1,742 |
+| 16 | 3,283 | 2,331 |
+
+Na 16 niti aktivno čekanje čini 48% uzorkovanog CPU vremena za dynamic 16 i 34% za guided 1. Između 8 i 16 niti rast čekanja u oba rasporeda prati rast medijana trajanja upita u nezavisnoj seriji. Vrijeme spin obuhvata više uzroka. Samo u hotspots-omp-dynamic-4 čak 1,235 CPU s je klasifikovano kao Other. To ograničava zaključak o doprinosu pojedinačne barijere.
+
+Threading je za dynamic 16 na četiri i osam niti izmjerio 0,227 i 0,347 CPU s u _kmpc_barrier. Za guided 1 izmjerio je 0,239 i 0,489 CPU s. Kod dynamic 16 efektivna iskorištenost raste sa 29,0% na 32,8%, a kod guided 1 sa 29,0% na 35,1%. U threading-omp-guided-8 vrijeme izvan paralelnih regija iznosi 0,901 od 1,911 s. To uključuje rad koji query_ms ne mjeri. Ponovljeni prolazi ponovo koriste i kapacitet izlaznih vektora. Zato profil cijelog procesa ne određuje ubrzanje prvog prolaza.
+
+![Efektivna iskorištenost i vrijeme jedne serije upita](utilization.png)
+
+| Broj niti | Iskorištenost dynamic 16 | Iskorištenost guided 1 | Barijera dynamic 16 (CPU s) | Barijera guided 1 (CPU s) |
+|---:|---:|---:|---:|---:|
+| 2 | 19,4% | 19,7% | 0,030 | 0,015 |
+| 4 | 29,0% | 29,0% | 0,227 | 0,239 |
+| 8 | 32,8% | 35,1% | 0,347 | 0,489 |
+| 16 | 19,7% | 28,5% | 0,788 | 0,706 |
+
+Izvor su redovi threading u vtune.csv. Pri prelasku sa 8 na 16 niti efektivna iskorištenost pada uz rast vremena na barijeri. To podržava hipotezu o dodatnom čekanju pri prevelikom broju niti. Jedan profil po postavci nije dovoljan za procjenu varijabilnosti VTune metrika. Graf povezuje profile i medijane prema rasporedu i veličini tima. Ne prikazuje istovremeno mjerenje niti dokazuje uzročnost.
+
+### Nedostupne analize
+
+VTune 2026.7.0 odbio je uarch-exploration jer analiza nije primjenjiva na mikroarhitekturu ovog računara. Za memory-access nije prepoznao procesor i prijavio je Architectural Performance Monitoring version 0. Nisu dostupni Retiring, Front-End Bound, Bad Speculation, Back-End Bound, CPI, IPC, promašaji keša, Memory Bound ni DRAM protok. Zbog toga nema grafikona tih kategorija. Ove poruke nisu dokaz da je operativni sistem pokrenut u virtuelnoj mašini. Softverski Hotspots i Threading su završili za svih osam kombinacija po analizi.
+
+## Kontrola sa stablom spatial
+
+[Rezultati ranijeg protokola](spatial.csv) sadrže 140 uzoraka, po sedam za svaku kombinaciju nakon zagrijavanja. Pokretanje u istom okruženju koristi postojeću skriptu.
+
+```powershell
+python 3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/02_Mjerenja/mjeri.py build/psi_parallel.exe results/nova/spatial.csv
+```
+
+Za clustered, w=0,1, seed 42, dynamic 16, četiri niti i jedan prolaz medijani u ms su sljedeći.
+
+| Indeks | build_ms | query_ms | total_ms |
+|---|---:|---:|---:|
+| V5 spatial | 82,41 | 129,96 | 243,31 |
+| V6 128 | 9,38 | 141,05 | 176,05 |
+| V6 256 | 13,13 | 149,33 | 196,09 |
+| V6 512 | 17,21 | 146,15 | 193,89 |
+
+Uz sedam grupa gradnja mreže 128 štedi oko 73 ms prema V5, dok upiti koštaju dodatnih 11 ms. **Za ukupno trajanje ove serije prednost ima V6 128.** Svaka kolona ima svoj medijan. Redovi s profile_repeats=20 mjere samo prvi prolaz u query_ms, a wall_ms uključuje sva ponavljanja. Varijante sa različitim širinama i raspodjelama treba filtrirati zasebno.
+
+Dodatna [puna provjera dynamic 16](dynamic-check.csv) za 4 i 8 niti koristi V5 default, seed 42 i glavni ulaz. Oba pokretanja bez opcije --no-check potvrdila su sve ID-jeve. Za ponavljanje koristi komandu najboljeg medijana za sjeme 42 uz izostavljanje --no-check i odgovarajući broj niti. [Omjeri vremena](ratios.csv) daju T4/T8, procentualni pad i T(2L)/T(L) kad postoje obje veličine tima uz isti blok.
