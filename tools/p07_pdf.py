@@ -52,7 +52,7 @@ def page(i,tag,title):
     text(42,90,title,23,navy,True)
     box(42,793,511,1,"#C9D8DC")
     text(42,813,"P07    /    PROSTORNI UPITI                                      13. DECEMBAR 2026.",9,muted)
-    text(553,813,f"{i:02}    /    08",9,teal,True,True)
+    text(553,813,f"{i:02}    /    09",9,teal,True,True)
 def note(y,title,s,h=79):
     box(42,y,511,h,pale)
     box(42,y,4,h,teal)
@@ -222,4 +222,17 @@ for i,(title,answer) in enumerate([
     text(42,y,title,11,teal,True)
     body(y+18,answer,size=10.2)
 note(692,"Provjera i reprodukcija","Prošlo je 28 od 28 CTest testova. Detaljne komande i popis izvora su u docs/odbrana/README.md. Interaktivni prikaz index.html omogućava promjenu mjere, rasporeda i pravougaonika.",84)
+page(9,"Dodatak   /   Windows","Koliko procesora koriste samo upiti?")
+body(124,"Windows mjeri CPU vrijeme procesa između početka i kraja obrade jedne grupe. Izostavljeni su gradnja, priprema, provjera i ispis. Uzorak obuhvata pretragu, upis ID-jeva, OpenMP raspoređivanje, barijere i aktivno čekanje.")
+def load_pct(mode,p,g=0):
+    return float(next(r["cpu_pct"] for r in D["usage"] if r["mode"]==mode and int(r["threads"])==p and int(r["group"])==g))
+head(202,"Udio kapaciteta osam logičkih procesora")
+table(224,["Niti","Static","Dynamic 16","Guided 1"],
+      [[p]+[n(load_pct("omp-"+m,p),1)+"%" for m in ("static","dynamic","guided")] for p in (1,2,4,8,16)],
+      [82,143,143,143],24)
+body(393,"Sekvencijalna kontrola koristi "+n(load_pct("seq",1),1)+"% ukupnog kapaciteta. Za svaki proces računamo 100 × zbir CPU vremena / (8 × zbir proteklog vremena). Tabela prikazuje medijan tri procesa. Niti koje čekaju u aktivnoj petlji takođe troše CPU vrijeme.",size=10.2)
+head(470,"Dynamic 16 · osam niti · pojedinačne grupe")
+bars(500,["Grupa "+str(g) for g in range(1,8)],[load_pct("omp-dynamic",8,g) for g in range(1,8)],100,"%",range(7))
+note(678,"Zašto se razlikuje od VTunea na stranici 6?","Ovdje svaka grupa ima 60 uzastopnih obrada istih 2.000 upita sa zagrijanim izlaznim baferima. VTune Threading prikazuje efektivnu iskorištenost cijelog procesa. Windows CPU sat ima grub korak i uključuje aktivno čekanje. Postoci zato nisu direktno uporedivi.",95)
+body(784,"Izvori   docs/odbrana/cpu.csv i cpu-raw.csv · Ryzen 5 2500U · V5 · sjeme 42",size=9)
 c.save()

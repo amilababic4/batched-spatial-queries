@@ -275,6 +275,13 @@ P07_PHASE int parallel_query_group(const Tree* tree, const std::vector<typename 
             if (grid) grid->query(queries[i], valid[i] != 0, rows[i]);
             else if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
             else runners[worker].query(*tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
+#ifdef P07_CPU_LOAD
+            if (p07::load::current) {
+                auto& w = p07::load::current->workers[worker];
+                ++w.queries;
+                w.hits += rows[i].size();
+            }
+#endif
             if (settings.thread_stats) {
                 auto& r = podaci[worker];
                 r.ms += milliseconds(start);
@@ -414,6 +421,17 @@ Measurement run(const Settings& settings) {
     }
     result.total_ms = milliseconds(start);
 
+#ifdef P07_CPU_LOAD
+    if (settings.rebuild || settings.mode == parallel::Mode::threads || settings.thread_stats ||
+        settings.profile_repeats != 1 || !group_size)
+        throw std::invalid_argument("CPU mjerenje zahtijeva reuse, seq ili OpenMP, M > 0 i jedan prolaz");
+    for (int g=0; g<settings.groups; ++g) {
+        long long hits=0;
+        for (std::size_t i=0;i<group_size;++i) hits+=rows[g*group_size+i].size();
+        p07::load::measure(g, result.actual_threads, settings.input.M, 60,
+            settings.mode==parallel::Mode::seq, [&]{return process_group(g,nullptr);}, hits);
+    }
+#endif
     // Extra replays give the profiler enough query samples, outside the reported sample.
     for (int repeat = 1; repeat < settings.profile_repeats; ++repeat) {
         for (int group = 0; group < settings.groups; ++group) {

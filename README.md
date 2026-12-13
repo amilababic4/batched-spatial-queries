@@ -10,6 +10,8 @@ Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prosto
 
 ## Materijal za odbranu
 
+**CPU uživo** · Pokreni [CPU-UZIVO.cmd](CPU-UZIVO.cmd), izaberi broj niti i prati zauzetost laptopa i programa psi_parallel u realnom vremenu.
+
 [Izvještaj u PDF-u](docs/odbrana/P07.pdf) · [Interaktivni pregled](docs/odbrana/index.html) · [Demonstracija i reprodukcija](docs/odbrana/README.md)
 
 Pokreni `tools\VTune.cmd`. Opcija 6 otvara ranije snimljene Intel mikroarhitekturne profile, 7 lokalni HTML pregled, a 8 novi PDF.

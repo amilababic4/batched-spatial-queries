@@ -1,8 +1,25 @@
 # P07 · Materijal za odbranu
 
-[Izvještaj od osam stranica](P07.pdf) · [Interaktivni pregled](index.html) · [Sažetak](sazetak.csv) · [Sirovi podaci](serija.csv) · [Memorija](triad.csv)
+[Izvještaj od devet stranica](P07.pdf) · [Interaktivni pregled](index.html) · [Sažetak](sazetak.csv) · [Sirovi podaci](serija.csv) · [Memorija](triad.csv)
 
 Za interaktivni pregled otvori lokalni index.html u pregledniku. Na GitHubu preuzmi HTML preko Download raw file. Sva mjerenja potrebna za interakciju ugrađena su u datoteku. Za lokalne poveznice na PDF i CSV ostavi datoteke u istoj mapi.
+
+## CPU uživo pred asistentom
+
+Dvoklik na **CPU-UZIVO.cmd** u korijenu projekta ili opcija 10 u tools/VTune.cmd. Potreban je Windows, Python s Tk i ranije izgrađeni build/psi_parallel.exe. Klikni 4 niti, sačekaj nekoliko sekundi i klikni 8 niti. Za nezavisni prikaz otvori Upravitelj zadataka, pronađi psi_parallel.exe i uporedi PID. Esc ili Zaustavi prekida samo pokrenuti posao. Zatvaranje prozora takođe zaustavlja posao.
+
+Žuta linija prikazuje cijeli računar. Zelena prikazuje CPU vrijeme procesa psi_parallel kao udio ukupnog vremena svih logičkih procesora. Windows GetSystemTimes i GetProcessTimes se očitavaju približno svakih 500 ms. Aktivno čekanje, početna priprema i gradnja ulaze u prikaz uživo. Svaka promjena broja niti pokreće novi proces nad istim ulazom. Radi vidljivosti se grupe ponavljaju do isteka 60 sekundi ili završetka procesa. Rezultat može odstupati od Upravitelja zadataka zbog različitog uzorkovanja i načina obračuna.
+
+Za sačuvane rezultate koristi karticu **CPU po grupama** ili opciju 9. [CPU po grupama](cpu.csv) sadrži medijan i raspon tri pokretanja za svaku od 16 konfiguracija. Grupa 0 označava sve grupe zajedno. [Podaci radnika](cpu-raw.csv) sadrže jednu stavku po niti. Procesno i proteklo vrijeme ponavljaju se po radniku pa ih treba uzeti samo jednom po grupi. GetThreadTimes daje vrijeme radnika između prve i zadnje paralelne regije grupe. Kratki intervali imaju ograničenu preciznost. Mjeri se 60 obrada istih 2.000 upita nakon zagrijavanja, uz već izgrađen indeks. To nije mjerenje postotka pojedinačnog pravougaonika. Ovaj dodatni instrumentirani program ne koristi se za izračun ubrzanja.
+
+Za reprodukciju odvojene dijagnostike uz LLVM-MinGW na PATH iz korijena projekta koristi sljedeće komande.
+
+```powershell
+clang++ -O3 -std=c++20 -DNDEBUG -DPARLAY_SEQUENTIAL -DP07_PARALLEL_BATCH -DP07_CPU_LOAD -fopenmp -Ireference/psi/include -Ireference/psi/include/parlaylib/include -Ireference/psi/include/libmorton/include src/psi_seq_next.cpp -o build/psi_cpu_load.exe
+python tools/p07_cpu_load.py build/novi-cpu.csv
+```
+
+Skripta p07_cpu_summary.py obnavlja cpu.csv iz objavljenog cpu-raw.csv. Za live prikaz koristi se obični psi_parallel.
 
 ## Demonstracija od tri minute
 

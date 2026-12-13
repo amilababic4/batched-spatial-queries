@@ -67,7 +67,12 @@ def data():
         workers[f"{mode} / {p} niti / blok {k}"]=[
             [int(r["group"]),int(r["worker"]),int(r["queries"]),int(r["hits"]),float(r["ms"])]
             for r in values]
-    return dict(versions=versions,series=series,memory=memory,intel=intel,workers=workers,
+    load={}
+    for r in read(OUT/"cpu-raw.csv"):
+        key="/".join([r["mode"],r["team"],r["group"],r["rep"]])
+        group=load.setdefault(key,[float(r["wall_ms"]),float(r["process_ms"]),int(r["logical"]),[]])
+        group[3].append([int(r["worker"]),float(r["thread_ms"]),int(r["queries"]),int(r["hits"])])
+    return dict(load=load,usage=read(OUT/"cpu.csv"),versions=versions,series=series,memory=memory,intel=intel,workers=workers,
                 vt=[r for r in read(OLD/"vtune-all.csv") if r["analysis"]=="threading"],
                 scaling=read(OLD/"summary.csv"),balance=read(OLD/"balance.csv"))
 

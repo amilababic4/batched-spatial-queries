@@ -115,7 +115,14 @@ def menu():
             "Otvori snimljeni profil u VTuneu", "Snimi sve analize jedne konfiguracije",
             "Dopuni sve konfiguracije V5", "Pregled rezultata", "Izlaz",
             "Intel Microarchitecture - sekvencijalni PSI (arhiva)",
-            "Interaktivni pregled", "PDF izvjestaj"])
+            "Interaktivni pregled", "PDF izvjestaj", "CPU po grupama upita (Windows)", "CPU UZIVO"])
+        if action == "CPU UZIVO":
+            subprocess.run([sys.executable, str(ROOT/"tools/p07_live.py")])
+            continue
+        if action.startswith("CPU po"):
+            import webbrowser
+            webbrowser.open((ROOT/"docs/odbrana/index.html").as_uri()+"#cpu")
+            continue
         if action.startswith("Intel"):
             name = select("Intel Raptor Lake - snimljeni rezultati", ["baseline","optimized"])
             subprocess.run([sys.executable, __file__, "intel", "--profile", name])

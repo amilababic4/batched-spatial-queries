@@ -6,6 +6,9 @@
 #include <vector>
 
 #include <omp.h>
+#ifdef P07_CPU_LOAD
+#include "psi_cpu_load.h"
+#endif
 
 namespace p07::parallel {
 
@@ -54,6 +57,9 @@ int for_each_query(Mode mode, int workers, int count, int chunk, const Query& qu
         #pragma omp parallel num_threads(workers)
         {
             const int worker = omp_get_thread_num();
+#ifdef P07_CPU_LOAD
+            if (load::current) load::current->enter(worker);
+#endif
             #pragma omp master
             { actual = omp_get_num_threads(); }
 
@@ -67,6 +73,9 @@ int for_each_query(Mode mode, int workers, int count, int chunk, const Query& qu
                 #pragma omp for schedule(static)
                 for (int i = 0; i < count; ++i) run_query(worker, i);
             }
+#ifdef P07_CPU_LOAD
+            if (load::current) load::current->workers[worker].last = load::cpu_ms(false);
+#endif
         }
     }
 
