@@ -1,5 +1,11 @@
 # Paralelna grupna obrada prostornih upita (P07)
 
+**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html)**　·　[CPU uživo](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#uzivo)　·　[Mikroarhitektura](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#mikroarhitektura)　·　[CPU po grupama](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#cpu)　·　[Prostorni upit](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#upit)　·　[Grafikoni](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#grafikoni)
+
+Interaktivne poveznice prikazuju javni HTML iz GitHub grane gh-pages preko raw.githack.com. Pri prvom otvaranju odaberi **Open the page** ako se pojavi obavijest. Za CPU uživo na laptopu za odbranu klikni **Otvori P07 CPU uživo** i potvrdi otvaranje aplikacije. Na ostalim uređajima možeš pregledati snimljene rezultate.
+
+[**Grafikoni direktno na GitHubu**](docs/odbrana/PRIKAZ.md) · [**PDF izvještaj**](docs/odbrana/P07.pdf)
+
 Projekat iz predmeta **Paralelni računarski sistemi**, tema **P07: Batched Spatial Queries**.
 
 Cilj projekta je implementirati i optimizovati grupnu obradu prostornih upita nad zajedničkim skupom dvodimenzionalnih tačaka. Fokus je na **pravougaonim prostornim upitima (2D range queries)**, odnosno pronalaženju svih tačaka koje se nalaze unutar zadane pravougaone oblasti.

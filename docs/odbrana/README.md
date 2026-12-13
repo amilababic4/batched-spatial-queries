@@ -1,6 +1,10 @@
 # P07 · Materijal za odbranu
 
-[Izvještaj od devet stranica](P07.pdf) · [Interaktivni pregled](index.html) · [Sažetak](sazetak.csv) · [Sirovi podaci](serija.csv) · [Memorija](triad.csv)
+**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html)**　·　[CPU uživo](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#uzivo)　·　[Mikroarhitektura](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#mikroarhitektura)　·　[CPU po grupama](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#cpu)　·　[Prostorni upit](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#upit)　·　[Grafikoni](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#grafikoni)
+
+Interaktivne poveznice prikazuju javni HTML iz GitHub grane gh-pages preko raw.githack.com. Pri prvom otvaranju odaberi **Open the page** ako se pojavi obavijest. Za CPU uživo na laptopu za odbranu klikni **Otvori P07 CPU uživo** i potvrdi otvaranje aplikacije. Na ostalim uređajima možeš pregledati snimljene rezultate.
+
+[Grafikoni na GitHubu](PRIKAZ.md) · [Izvještaj od devet stranica](P07.pdf) · [HTML za preuzimanje](index.html) · [Sažetak](sazetak.csv) · [Sirovi podaci](serija.csv) · [Memorija](triad.csv)
 
 Za interaktivni pregled otvori lokalni index.html u pregledniku. Na GitHubu preuzmi HTML preko Download raw file. Sva mjerenja potrebna za interakciju ugrađena su u datoteku. Za lokalne poveznice na PDF i CSV ostavi datoteke u istoj mapi.
 

@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#142d40;font:16px/1.5 "Segoe UI",sans-serif}header{background:#102d41;color:white}main,.wrap{max-width:1130px;margin:auto;padding:26px 4%}header small{color:#81e1cc;letter-spacing:2px}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:6px 0 18px}h2{font-size:23px;margin:0 0 10px}h3{margin:0 0 12px}nav,.controls,.grid{display:flex;flex-wrap:wrap;gap:10px}nav button{color:#cde1e9;background:#21465b}button,select{font:inherit;font-weight:600;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button.active,button:hover{background:#8be5d1;color:#102d41}select,button{background:#e5eef1;color:#153c50}label{display:grid;font-size:14px;gap:5px}article{background:white;border:1px solid #dbe5e7;border-radius:12px;padding:22px;margin-bottom:16px;overflow:auto}.grid>article{flex:1 1 340px}p{margin:9px 0 16px;color:#425d6e}strong{color:#007669}.big{font-size:32px;font-weight:700;letter-spacing:-1px}.row{display:grid;grid-template-columns:155px 1fr 94px;align-items:center;gap:10px;margin:11px 0;font-size:14px}i{display:block;height:18px;border-radius:3px;background:#157c80}.row span:last-child{text-align:right}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:9px;border-bottom:1px solid #e3ebee}th{background:#edf4f5}td:first-child,th:first-child{text-align:left}td,.row,.big{font-variant-numeric:tabular-nums}a{color:#006e69}canvas{width:100%;max-width:760px;background:#102d41;border-radius:8px;touch-action:none;cursor:crosshair}footer{font-size:14px;color:#506675;padding:10px 0}#result{overflow-wrap:anywhere}.hint{border-left:4px solid #d89539;padding:10px 14px;background:#fff7e7}section[hidden]{display:none}@media(max-width:600px){article{padding:14px}.row{grid-template-columns:106px 1fr 72px;font-size:12px}.wrap,main{padding:16px}button,select{font-size:14px}}
 </style>
-<header><div class="wrap"><small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small><h1>P07 · Grupna obrada prostornih upita</h1><nav></nav></div></header>
+<header><div class="wrap"><small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small><h1>P07 · Grupna obrada prostornih upita</h1><nav></nav><a style="color:#9ff3df;display:inline-block;margin-top:16px" href="P07.pdf">Otvori izvještaj (PDF) ↗</a></div></header>
 <main>
 <section><article><h2>Šta određuje najbržu verziju?</h2><p>Ryzen 5 2500U · 200.000 tačaka · 7 × 2.000 upita · grupisana raspodjela · sjeme 42 · jedna gradnja</p>
 <div class="controls"><label>Mjera<select id="metric"><option value="query">Upiti</option><option value="total">Ukupno</option><option value="build">Gradnja</option><option value="prep">Priprema</option><option value="wall">Cijeli proces</option></select></label><label>Polazna verzija<select id="a"></select></label><label>Poredi sa<select id="b"></select></label></div>
@@ -27,15 +27,44 @@
 <article><h2>Radnici odabrane grupe</h2><div id="details"></div><p>Udio laptopa je CPU vrijeme niti podijeljeno proteklim vremenom grupe i brojem logičkih procesora. Zbog grubog koraka Windows sata zbir može odstupati od procesnog mjerenja. ID radnika ne označava fizičku jezgru.</p></article>
 <article><h2>Svi rasporedi · sedam grupa zajedno</h2><div id="allLoad"></div><p>Za svaki proces sabrani su intervali sedam grupa prije računanja postotka. Ovdje je prikazan medijan tri procesa. Visoka zauzetost može uključivati čekanje na barijeri. Za vrijeme upita bez instrumentacije koristi karticu Niti i blokovi.</p></article>
 </section>
+<section hidden><article><h2>Grafikoni i izvještaj</h2>
+<p><a href="P07.pdf">Otvori PDF izvještaj na devet stranica</a> · <a href="cpu.csv">CPU po grupama (CSV)</a></p>
+<p>Odaberi grafikon za prikaz u punoj veličini. Prikazani su snimljeni rezultati. Za opterećenje uživo na laptopu pokreni CPU-UZIVO.cmd.</p>
+<div id="gallery"></div></article></section>
+<section hidden><article><h2>Mikroarhitektura · Intel Raptor Lake</h2>
+<p class="hint">Snimljeno u Intel VTune Microarchitecture Exploration na Intel računaru. Ovo su rezultati sekvencijalnog PSI-ja. Na Ryzen laptopu hardverski brojači nisu bili dostupni.</p>
+<p>Uporedi referentnu i optimizovanu verziju. Svaka traka prikazuje raspodjelu na P-jezgrama. Vrijednosti su zaokružene na jednu decimalu.</p>
+<div id="micrograph"></div><div id="microtable"></div>
+<p>Memory Bound je dio Back-End Bound. Optimizovana verzija završava oko 29% manje instrukcija, pa je ukupno trajanje kraće uprkos većem CPI-ju.</p>
+<p>Ulaz · 200.000 tačaka, 20.000 uniformnih upita, širina 0,02 i 20 ponavljanja. Jedan profil po verziji. Za originalni prikaz na laptopu odaberi opciju 6 u tools/VTune.cmd.</p></article></section>
+<section hidden><article><h2>Opterećenje procesora uživo</h2>
+<p>Na laptopu za odbranu otvori Windows aplikaciju, izaberi 4 niti i nakon nekoliko sekundi pređi na 8. Žuta linija prati cijeli laptop, zelena samo proces psi_parallel.</p>
+<p style="margin:28px 0"><a style="display:inline-block;padding:13px 21px;color:white;background:#006e67;border-radius:8px;text-decoration:none;font-weight:600" href="p07cpu://open">Otvori P07 CPU uživo ↗</a></p>
+<p>Preglednik može zatražiti dozvolu za pokretanje aplikacije. Ako se ništa ne otvori, dvoklikni prečicu P07 - CPU UZIVO na radnoj površini. Na drugim uređajima dostupna su sačuvana mjerenja.</p>
+<p><a href="#cpu">Pregledaj CPU po grupama</a> · <a href="#mikroarhitektura">Pogledaj Intel mikroarhitekturu</a> · <a href="#upit">Isprobaj prostorni upit</a></p>
+</article></section>
 <footer>13. decembar 2026.　·　<a href="P07.pdf">Izvještaj za odbranu</a>　·　<a href="sazetak.csv">Sažetak</a>　·　<a href="serija.csv">Izvorni uzorci</a>　·　<a href="triad.csv">Propusnost</a></footer></main>
 <script>
 const D=/*DATA*/, $=id=>document.getElementById(id), f=(x,d=2)=>Number(x).toFixed(d).replace('.',','), tab=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 const opts=list=>list.map(x=>'<option>'+x+'</option>').join('');
 const nav=document.querySelector('nav');
-['Verzije V0–V6','Niti i blokovi','Procesor i memorija','Prostorni upit','CPU po grupama'].forEach((s,i)=>{
+const routes=['verzije','niti','procesor','upit','cpu','grafikoni','mikroarhitektura','uzivo'];
+function showPage(){
+ const i=Math.max(0,routes.indexOf(location.hash.slice(1)));
+ document.querySelectorAll('section').forEach((e,j)=>e.hidden=i!==j);
+ [...nav.children].forEach((b,j)=>b.classList.toggle('active',i===j));
+}
+window.addEventListener('hashchange',showPage);
+const images=[['vtune-all','VTune · iskorištenost procesora i čekanje'],['scaling','Vrijeme upita, ubrzanje i efikasnost'],['blocks','Izbor veličine bloka'],['workers','Raspodjela rada po nitima'],['vtune-threading','VTune · vrijeme na barijeri'],['utilization','Vrijeme upita i iskorištenost CPU-a'],['amd','AMD uProf · trajanje sesija']];
+for(const [file,title] of images){
+ const url=(location.protocol==='file:'?'../scaling-2026-12-13-windows/':'grafikoni/')+file+'.png';
+ const h=document.createElement('h3'),link=document.createElement('a'),img=document.createElement('img');
+ h.textContent=title;link.href=url;img.alt=title;img.src=url;img.loading='lazy';img.style='width:100%;max-width:960px;margin-bottom:32px';link.append(img);$('gallery').append(h,link);
+}
+['Verzije V0–V6','Niti i blokovi','Procesor i memorija','Prostorni upit','CPU po grupama','Grafikoni','Mikroarhitektura','CPU uživo'].forEach((s,i)=>{
  const btn=document.createElement('button');btn.textContent=s;nav.append(btn);
- btn.onclick=()=>{document.querySelectorAll('section').forEach((e,j)=>e.hidden=i!==j);[...nav.children].forEach((b,j)=>b.classList.toggle('active',i===j))};
-});nav.firstChild.click();
+ btn.onclick=()=>{location.hash=routes[i];showPage()};
+});showPage();
 $('cgroup').innerHTML=opts([1,2,3,4,5,6,7]);$('crep').innerHTML=opts([1,2,3]);
 function showLoad(){
  const mode=$('cmode').value,p=$('cthreads').value,g=$('cgroup').value,r=$('crep').value;
@@ -121,5 +150,19 @@ canvas.onpointerdown=e=>{start=pos(e);canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(!start)return;let [x,y]=pos(e),[u,v]=start;q=[Math.min(x,u),Math.min(y,v),Math.max(x,u),Math.max(y,v)];draw()};
 canvas.onpointerup=e=>{canvas.onpointermove(e);start=null};canvas.onpointercancel=()=>start=null;
 $('kind').onchange=$('dist').onchange=draw;$('reset').onclick=()=>{q=[.19,.24,.68,.71];draw()};draw();
-if(location.hash==='#cpu')nav.lastChild.click();
+
+const palette=['#08766c','#457899','#b96325','#273e58'];
+const categories=D.intel.slice(3,7);
+for(const j of [1,2]){
+ const name=j===1?'Referenca':'Optimizovana';
+ const head=document.createElement('h3');head.textContent=name;
+ const bar=document.createElement('div');bar.style='display:flex;height:50px;border-radius:7px;overflow:hidden;margin:8px 0 20px';
+ categories.forEach(([label,x,y],i)=>{
+  const value=j===1?x:y,cell=document.createElement('div');cell.style='display:grid;place-items:center;color:white;font-weight:bold;font-size:clamp(10px,2vw,16px);background:'+palette[i]+';flex:'+value;
+  cell.title=label+' '+f(value,1)+'%';cell.textContent=f(value,1)+'%';bar.append(cell);
+ });
+ $('micrograph').append(head,bar);
+}
+$('micrograph').insertAdjacentHTML('beforeend','<div style="display:flex;gap:16px;flex-wrap:wrap;margin:20px 0">'+categories.map(([label],i)=>'<span><b style="color:'+palette[i]+'">■</b> '+label.replace('P-core ','').replace(' (%)','')+'</span>').join('')+'</div>');
+$('microtable').innerHTML=$('intel').innerHTML;
 </script></html>
