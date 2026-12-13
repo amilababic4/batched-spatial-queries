@@ -9,7 +9,7 @@
 
 namespace p07::parallel {
 
-enum class Mode { seq, omp_static, omp_dynamic, threads };
+enum class Mode { seq, omp_static, omp_dynamic, omp_guided, threads };
 
 inline int workers_for(Mode mode, int requested, int queries) {
     if (mode == Mode::seq) return 1;
@@ -59,6 +59,9 @@ int for_each_query(Mode mode, int workers, int count, int chunk, const Query& qu
 
             if (mode == Mode::omp_dynamic) {
                 #pragma omp for schedule(dynamic, chunk)
+                for (int i = 0; i < count; ++i) run_query(worker, i);
+            } else if (mode == Mode::omp_guided) {
+                #pragma omp for schedule(guided, chunk)
                 for (int i = 0; i < count; ++i) run_query(worker, i);
             } else {
                 #pragma omp for schedule(static)

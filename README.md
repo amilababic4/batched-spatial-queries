@@ -4,9 +4,19 @@ Projekat iz predmeta **Paralelni računarski sistemi**, tema **P07: Batched Spat
 
 Cilj projekta je implementirati i optimizovati grupnu obradu prostornih upita nad zajedničkim skupom dvodimenzionalnih tačaka. Fokus je na **pravougaonim prostornim upitima (2D range queries)**, odnosno pronalaženju svih tačaka koje se nalaze unutar zadane pravougaone oblasti.
 
-Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prostorni indeks koristi se **KD-stablo iz biblioteke PSI** ([SpaceTreeLib](https://github.com/ucrparlay/SpaceTreeLib), git submodule u `reference/psi`), a grupa upita se obrađuje paralelno na CPU-u preko **OpenMP-a** (`static` i `dynamic` raspoređivanje) i **ParlayLib-a**.
+Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prostorni indeks koristi se **KD-stablo iz biblioteke PSI** ([SpaceTreeLib](https://github.com/ucrparlay/SpaceTreeLib), git submodule u `reference/psi`), a grupa upita se obrađuje paralelno na CPU-u preko **OpenMP-a** (`static`, `dynamic` i `guided` raspoređivanje) i **ParlayLib-a**.
 
 [**Profiliranje i optimizacija**](3.Profiliranje_i_optimizacija/) · [Završni izvještaj o paralelnoj optimizaciji (PDF)](3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/01_Izvjestaj/P07_Izvjestaj_optimizacija_i_VTune.pdf)
+
+## Raspored OpenMP upita
+
+[Mjerenja na Ryzen 5 2500U, testovi i VTune](docs/scaling-2026-12-13-windows/README.md)
+
+Program `psi_parallel` prihvata `--mode omp-guided --threads 8 --chunk 32`.
+Veličina bloka postepeno se smanjuje do zadanog minimuma. Zadnji blok može biti kraći.
+Za izdvojenu dijagnostiku dodaj `--thread-stats`. Program tada na standardni izlaz za
+greške šalje redove `worker,grupa,veličina_tima,nit,upiti,pogoci,aktivno_ms` za paralelne
+režime. Očitavanje sata za svaki upit utiče na trajanje, pa dijagnostiku pokreni odvojeno.
 
 ## Trenutno stanje
 

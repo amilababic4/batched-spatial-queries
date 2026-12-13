@@ -97,7 +97,17 @@ add_test(NAME psi_seq_next_ponovna_upotreba COMMAND psi_seq_next --n 1500 --m 9 
 add_test(NAME psi_seq_next_ponovna_gradnja COMMAND psi_seq_next --n 1500 --m 9 --groups 7 --tree-life rebuild)
 add_test(NAME psi_seq_next_prazno COMMAND psi_seq_next --n 0 --m 0 --groups 7)
 
-foreach(mode seq omp-static omp-dynamic threads)
+foreach(variant bulk-local grid-ids)
+  foreach(m 0 2 9 32 73)
+    add_test(NAME guided_${variant}_${m} COMMAND psi_parallel --variant ${variant}
+      --mode omp-guided --threads 4 --chunk 16 --n 12000 --m ${m} --groups 3 --dist clustered --w 0.1)
+    set_tests_properties(guided_${variant}_${m} PROPERTIES PASS_REGULAR_EXPRESSION "OK:")
+  endforeach()
+endforeach()
+add_test(NAME guided_zero_chunk COMMAND psi_parallel --mode omp-guided --chunk 0)
+set_tests_properties(guided_zero_chunk PROPERTIES WILL_FAIL TRUE)
+
+foreach(mode seq omp-static omp-dynamic omp-guided threads)
   add_test(NAME psi_parallel_${mode} COMMAND psi_parallel --mode ${mode}
     --threads 4 --n 2273 --m 69 --groups 3 --dist clustered --w 0.12)
 endforeach()

@@ -45,6 +45,7 @@ struct Settings {
     std::string_view mode_name = "seq";
     int threads = 1;
     int chunk = 16;
+    bool thread_stats = false;
 #endif
     int grid_side = 128;
 };
@@ -89,6 +90,12 @@ Settings parse(int argc, char** argv) {
     bool explicit_tree = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view flag = argv[i];
+#ifdef P07_PARALLEL_BATCH
+        if (flag == "--thread-stats") {
+            settings.thread_stats = true;
+            continue;
+        }
+#endif
         if (flag == "--no-check") {
             settings.check = false;
             continue;
@@ -131,6 +138,7 @@ Settings parse(int argc, char** argv) {
             settings.mode_name = value;
             if (value == "seq") settings.mode = parallel::Mode::seq;
             else if (value == "omp-static") settings.mode = parallel::Mode::omp_static;
+            else if (value == "omp-guided") settings.mode = parallel::Mode::omp_guided;
             else if (value == "omp-dynamic") settings.mode = parallel::Mode::omp_dynamic;
             else if (value == "threads") settings.mode = parallel::Mode::threads;
             else throw std::invalid_argument("Nepoznat nacin rasporedjivanja");
@@ -254,14 +262,34 @@ P07_PHASE int parallel_query_group(const Tree* tree, const std::vector<typename 
                                    std::vector<experiment::QueryRunner>& runners,
                                    const Settings& settings, std::size_t begin, int count,
                                    const p07::BulkIdIndex<Tree>* bulk, const std::size_t* ordered, const p07::GridIdIndex* grid) {
-    return parallel::for_each_query(settings.mode, static_cast<int>(runners.size()), count, settings.chunk,
+    struct alignas(64) Radnik {
+        std::size_t upiti = 0, pogoci = 0;
+        double ms = 0;
+    };
+    std::vector<Radnik> podaci(settings.thread_stats ? runners.size() : 0);
+    const int actual = parallel::for_each_query(settings.mode, static_cast<int>(runners.size()), count, settings.chunk,
         [&](int worker, int offset) {
+            const auto start = settings.thread_stats ? Clock::now() : Clock::time_point{};
             const auto pos = begin + offset;
             const auto i = ordered ? ordered[pos] : pos;
             if (grid) grid->query(queries[i], valid[i] != 0, rows[i]);
             else if (bulk) bulk->query(queries[i], valid[i] != 0, rows[i]);
             else runners[worker].query(*tree, boxes[i], queries[i], valid[i] != 0, rows[i]);
+            if (settings.thread_stats) {
+                auto& r = podaci[worker];
+                r.ms += milliseconds(start);
+                ++r.upiti;
+                r.pogoci += rows[i].size();
+            }
         });
+    if (settings.thread_stats) {
+        for (int w = 0; w < actual; ++w) {
+            const auto& r = podaci[w];
+            std::cerr << "worker," << begin / count << ',' << actual << ',' << w << ','
+                      << r.upiti << ',' << r.pogoci << ',' << r.ms << '\n';
+        }
+    }
+    return actual;
 }
 #endif
 
@@ -507,7 +535,7 @@ void output(const Settings& settings, const Measurement& result) {
                   << result.stats.filter_ms << ',' << (avx2 ? 1 : 0) << ',' << settings.profile_repeats
 #ifdef P07_PARALLEL_BATCH
                   << ',' << settings.mode_name << ',' << settings.threads << ',' << result.actual_threads
-                  << ',' << (settings.mode == parallel::Mode::omp_dynamic ? settings.chunk : 0)
+                  << ',' << ((settings.mode == parallel::Mode::omp_dynamic || settings.mode == parallel::Mode::omp_guided) ? settings.chunk : 0)
 #endif
                   << '\n';
         return;
@@ -574,7 +602,7 @@ int main(int argc, char** argv) {
                      "  [--capacity C] [--growth 2|1.5] [--tree-life reuse|rebuild] [--format csv|text]\n"
                      "  [--no-check] [--diagnostics] [--profile-repeats R]\n"
 #ifdef P07_PARALLEL_BATCH
-                     "  [--mode seq|omp-static|omp-dynamic|threads] [--threads T] [--chunk C]\n"
+                     "  [--mode seq|omp-static|omp-dynamic|omp-guided|threads] [--thread-stats] [--threads T] [--chunk C]\n"
 #endif
                      ;
         return 0;
