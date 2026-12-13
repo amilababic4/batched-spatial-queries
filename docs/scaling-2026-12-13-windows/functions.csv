@@ -1,0 +1,121 @@
+profile,function,module,file,cpu_s
+hotspots-omp-dynamic-16,func@0x18001e6d0,libomp.dll,[Unknown],2.273592
+hotspots-omp-dynamic-16,_kmpc_barrier,libomp.dll,[Unknown],1.024082
+hotspots-omp-dynamic-16,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,0.853436
+hotspots-omp-dynamic-16,p07::unutra,psi_parallel.exe,podaci.h,0.841231
+hotspots-omp-dynamic-16,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,0.582768
+hotspots-omp-dynamic-16,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.468899
+hotspots-omp-dynamic-16,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.308573
+hotspots-omp-dynamic-16,malloc_base,ucrtbase.dll,[Unknown],0.143919
+hotspots-omp-dynamic-16,"std::__1::vector<int,std::__1::allocator<int> >::clear",psi_parallel.exe,vector.h,0.093966
+hotspots-omp-dynamic-16,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.046360
+hotspots-omp-dynamic-16,"psi::base_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'>,psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::find_bucket",psi_parallel.exe,points_op.hpp,0.030853
+hotspots-omp-dynamic-16,psi::num_comparator<double>::lt,psi_parallel.exe,comparator.h,0.030775
+hotspots-omp-dynamic-16,std::__1::__wrap_iter<const int *>::operator++,psi_parallel.exe,wrap_iter.h,0.029756
+hotspots-omp-dynamic-16,exit,ucrtbase.dll,[Unknown],0.023060
+hotspots-omp-dynamic-16,"`anonymous namespace'::parallel_query_group<psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::<lambda1>::operator()",psi_parallel.exe,psi_seq_next.cpp,0.019831
+hotspots-omp-dynamic-2,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,0.649262
+hotspots-omp-dynamic-2,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,0.641769
+hotspots-omp-dynamic-2,func@0x180014e80,libomp.dll,[Unknown],0.603466
+hotspots-omp-dynamic-2,p07::unutra,psi_parallel.exe,podaci.h,0.549661
+hotspots-omp-dynamic-2,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.334516
+hotspots-omp-dynamic-2,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.137491
+hotspots-omp-dynamic-2,malloc_base,ucrtbase.dll,[Unknown],0.136303
+hotspots-omp-dynamic-2,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.046304
+hotspots-omp-dynamic-2,func@0x18004bd00,libomp.dll,[Unknown],0.046205
+hotspots-omp-dynamic-2,_kmpc_barrier,libomp.dll,[Unknown],0.030758
+hotspots-omp-dynamic-2,NtDelayExecution,ntdll.dll,[Unknown],0.030707
+hotspots-omp-dynamic-2,"psi::aug_point<double,'\x02',p07::seq_experiment::Id>::operator=",psi_parallel.exe,basic_point.h,0.030338
+hotspots-omp-dynamic-2,p07::parallel::for_each_query<`lambda at src\psi_seq_next.cpp:271:9'>::<lambda1>::operator(),psi_parallel.exe,psi_parallel.h,0.015444
+hotspots-omp-dynamic-2,"std::__1::vector<std::__1::pair<psi::basic_point<double,'\x02'>,psi::basic_point<double,'\x02'> >,std::__1::allocator<std::__1::pair<psi::basic_point<double,'\x02'>,psi::basic_point<double,'\x02'> > > >::push_back",psi_parallel.exe,vector.h,0.015443
+hotspots-omp-dynamic-2,"psi::aug_point<double,'\x02',p07::seq_experiment::Id>::operator=",psi_parallel.exe,basic_point.h,0.015423
+hotspots-omp-dynamic-4,p07::unutra,psi_parallel.exe,podaci.h,1.078175
+hotspots-omp-dynamic-4,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,1.065616
+hotspots-omp-dynamic-4,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,0.926053
+hotspots-omp-dynamic-4,func@0x180014e80,libomp.dll,[Unknown],0.703116
+hotspots-omp-dynamic-4,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.436599
+hotspots-omp-dynamic-4,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.391099
+hotspots-omp-dynamic-4,NtDelayExecution,ntdll.dll,[Unknown],0.318295
+hotspots-omp-dynamic-4,malloc_base,ucrtbase.dll,[Unknown],0.260753
+hotspots-omp-dynamic-4,_kmpc_barrier,libomp.dll,[Unknown],0.235199
+hotspots-omp-dynamic-4,"std::__1::vector<int,std::__1::allocator<int> >::clear",psi_parallel.exe,vector.h,0.132292
+hotspots-omp-dynamic-4,func@0x18004bd00,libomp.dll,[Unknown],0.111612
+hotspots-omp-dynamic-4,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.060126
+hotspots-omp-dynamic-4,func@0x180021e70,libomp.dll,[Unknown],0.028845
+hotspots-omp-dynamic-4,[OpenMP dispatcher],libomp.dll,[Unknown],0.028711
+hotspots-omp-dynamic-4,func@0x180069020,libomp.dll,[Unknown],0.021392
+hotspots-omp-dynamic-8,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,1.248112
+hotspots-omp-dynamic-8,p07::unutra,psi_parallel.exe,podaci.h,1.213308
+hotspots-omp-dynamic-8,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,1.124050
+hotspots-omp-dynamic-8,NtDelayExecution,ntdll.dll,[Unknown],1.083259
+hotspots-omp-dynamic-8,malloc_base,ucrtbase.dll,[Unknown],0.748987
+hotspots-omp-dynamic-8,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.564079
+hotspots-omp-dynamic-8,_kmpc_barrier,libomp.dll,[Unknown],0.529560
+hotspots-omp-dynamic-8,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.370219
+hotspots-omp-dynamic-8,"std::__1::vector<int,std::__1::allocator<int> >::clear",psi_parallel.exe,vector.h,0.083467
+hotspots-omp-dynamic-8,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.046235
+hotspots-omp-dynamic-8,"`anonymous namespace'::parallel_query_group<psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::<lambda1>::operator()",psi_parallel.exe,psi_seq_next.cpp,0.041362
+hotspots-omp-dynamic-8,"psi::base_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'>,psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::find_bucket",psi_parallel.exe,points_op.hpp,0.030353
+hotspots-omp-dynamic-8,std::__1::__wrap_iter<const int *>::operator++,psi_parallel.exe,wrap_iter.h,0.029600
+hotspots-omp-dynamic-8,guard_dispatch_icall_dummy,libomp.dll,guard_dispatch.S,0.026431
+hotspots-omp-dynamic-8,func@0x180069020,libomp.dll,[Unknown],0.026070
+hotspots-omp-guided-16,func@0x18001e6d0,libomp.dll,[Unknown],1.994004
+hotspots-omp-guided-16,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,1.001470
+hotspots-omp-guided-16,p07::unutra,psi_parallel.exe,podaci.h,0.962553
+hotspots-omp-guided-16,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,0.691264
+hotspots-omp-guided-16,func@0x180014e80,libomp.dll,[Unknown],0.583336
+hotspots-omp-guided-16,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.351861
+hotspots-omp-guided-16,_kmpc_barrier,libomp.dll,[Unknown],0.349664
+hotspots-omp-guided-16,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.320610
+hotspots-omp-guided-16,malloc_base,ucrtbase.dll,[Unknown],0.285767
+hotspots-omp-guided-16,"std::__1::vector<int,std::__1::allocator<int> >::clear",psi_parallel.exe,vector.h,0.072383
+hotspots-omp-guided-16,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.046202
+hotspots-omp-guided-16,p07::kontrolni_zbir,psi_parallel.exe,podaci.h,0.029540
+hotspots-omp-guided-16,"psi::base_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'>,psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::partition::<lambda2>::operator()",psi_parallel.exe,points_op.hpp,0.015466
+hotspots-omp-guided-16,"std::__1::vector<p07::Koordinate,std::__1::allocator<p07::Koordinate> >::push_back",psi_parallel.exe,vector.h,0.015457
+hotspots-omp-guided-16,std::__1::normal_distribution<double>::operator(),psi_parallel.exe,normal_distribution.h,0.015418
+hotspots-omp-guided-2,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,0.702182
+hotspots-omp-guided-2,malloc_base,ucrtbase.dll,[Unknown],0.676472
+hotspots-omp-guided-2,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,0.670793
+hotspots-omp-guided-2,p07::unutra,psi_parallel.exe,podaci.h,0.428647
+hotspots-omp-guided-2,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.290475
+hotspots-omp-guided-2,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.184305
+hotspots-omp-guided-2,"std::__1::vector<int,std::__1::allocator<int> >::clear",psi_parallel.exe,vector.h,0.077069
+hotspots-omp-guided-2,NtDelayExecution,ntdll.dll,[Unknown],0.076808
+hotspots-omp-guided-2,"psi::base_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'>,psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::find_bucket",psi_parallel.exe,points_op.hpp,0.046103
+hotspots-omp-guided-2,std::__1::__wrap_iter<const int *>::operator++,psi_parallel.exe,wrap_iter.h,0.030992
+hotspots-omp-guided-2,func@0x180021e70,libomp.dll,[Unknown],0.030501
+hotspots-omp-guided-2,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.030253
+hotspots-omp-guided-2,std::__1::normal_distribution<double>::operator(),psi_parallel.exe,normal_distribution.h,0.020757
+hotspots-omp-guided-2,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.015452
+hotspots-omp-guided-2,std::__1::ranges::__nth_element::operator(),psi_parallel.exe,ranges_nth_element.h,0.015441
+hotspots-omp-guided-4,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,1.247588
+hotspots-omp-guided-4,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,0.971923
+hotspots-omp-guided-4,p07::unutra,psi_parallel.exe,podaci.h,0.901543
+hotspots-omp-guided-4,func@0x180014e80,libomp.dll,[Unknown],0.598058
+hotspots-omp-guided-4,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.519552
+hotspots-omp-guided-4,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.497277
+hotspots-omp-guided-4,NtDelayExecution,ntdll.dll,[Unknown],0.192513
+hotspots-omp-guided-4,malloc_base,ucrtbase.dll,[Unknown],0.146995
+hotspots-omp-guided-4,func@0x18004bd00,libomp.dll,[Unknown],0.133513
+hotspots-omp-guided-4,_kmpc_barrier,libomp.dll,[Unknown],0.107723
+hotspots-omp-guided-4,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.045956
+hotspots-omp-guided-4,"psi::base_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'>,psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::find_bucket",psi_parallel.exe,points_op.hpp,0.030694
+hotspots-omp-guided-4,p07::kontrolni_zbir,psi_parallel.exe,podaci.h,0.029033
+hotspots-omp-guided-4,`anonymous namespace'::psi_points,psi_parallel.exe,psi_seq_next.cpp,0.015564
+hotspots-omp-guided-4,psi::num_comparator<double>::lt,psi_parallel.exe,comparator.h,0.015467
+hotspots-omp-guided-8,p07_obidji_cvorove,psi_parallel.exe,psi_bulk_ids.h,1.211435
+hotspots-omp-guided-8,p07::unutra,psi_parallel.exe,podaci.h,1.067305
+hotspots-omp-guided-8,NtDelayExecution,ntdll.dll,[Unknown],0.899335
+hotspots-omp-guided-8,"std::__1::vector<int,std::__1::allocator<int> >::insert",psi_parallel.exe,vector.h,0.874765
+hotspots-omp-guided-8,_kmpc_barrier,libomp.dll,[Unknown],0.828198
+hotspots-omp-guided-8,"std::__1::vector<int,std::__1::allocator<int> >::push_back",psi_parallel.exe,vector.h,0.564709
+hotspots-omp-guided-8,func@0x180014e80,libomp.dll,[Unknown],0.554835
+hotspots-omp-guided-8,p07_provjeri_tacke_lista,psi_parallel.exe,psi_bulk_ids.h,0.545559
+hotspots-omp-guided-8,malloc_base,ucrtbase.dll,[Unknown],0.273594
+hotspots-omp-guided-8,"std::__1::vector<int,std::__1::allocator<int> >::clear",psi_parallel.exe,vector.h,0.054885
+hotspots-omp-guided-8,"std::__1::vector<std::__1::vector<int,std::__1::allocator<int> >,std::__1::allocator<std::__1::vector<int,std::__1::allocator<int> > > >::~vector",psi_parallel.exe,vector.h,0.046085
+hotspots-omp-guided-8,"`anonymous namespace'::parallel_query_group<psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::<lambda1>::operator()",psi_parallel.exe,psi_seq_next.cpp,0.024875
+hotspots-omp-guided-8,p07::kontrolni_zbir,psi_parallel.exe,podaci.h,0.015643
+hotspots-omp-guided-8,"psi::base_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'>,psi::kd_tree<psi::tree_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id>,psi::orthogonal_split_rule<psi::max_stretch_dim<psi::aug_point<double,'\x02',p07::seq_experiment::Id> >,psi::object_median<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_leaf_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,psi::box_interior_aug<psi::point_traits<psi::aug_point<double,'\x02',p07::seq_experiment::Id> > >,'\x06','\x1e'> > >::find_bucket",psi_parallel.exe,points_op.hpp,0.015606
+hotspots-omp-guided-8,p07::seq_experiment::Id::Id,psi_parallel.exe,psi_seq_experiments.h,0.015525

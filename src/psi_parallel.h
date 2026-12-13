@@ -6,10 +6,13 @@
 #include <vector>
 
 #include <omp.h>
+#ifdef P07_CPU_LOAD
+#include "psi_cpu_load.h"
+#endif
 
 namespace p07::parallel {
 
-enum class Mode { seq, omp_static, omp_dynamic, threads };
+enum class Mode { seq, omp_static, omp_dynamic, omp_guided, threads };
 
 inline int workers_for(Mode mode, int requested, int queries) {
     if (mode == Mode::seq) return 1;
@@ -54,16 +57,25 @@ int for_each_query(Mode mode, int workers, int count, int chunk, const Query& qu
         #pragma omp parallel num_threads(workers)
         {
             const int worker = omp_get_thread_num();
+#ifdef P07_CPU_LOAD
+            if (load::current) load::current->enter(worker);
+#endif
             #pragma omp master
             { actual = omp_get_num_threads(); }
 
             if (mode == Mode::omp_dynamic) {
                 #pragma omp for schedule(dynamic, chunk)
                 for (int i = 0; i < count; ++i) run_query(worker, i);
+            } else if (mode == Mode::omp_guided) {
+                #pragma omp for schedule(guided, chunk)
+                for (int i = 0; i < count; ++i) run_query(worker, i);
             } else {
                 #pragma omp for schedule(static)
                 for (int i = 0; i < count; ++i) run_query(worker, i);
             }
+#ifdef P07_CPU_LOAD
+            if (load::current) load::current->workers[worker].last = load::cpu_ms(false);
+#endif
         }
     }
 

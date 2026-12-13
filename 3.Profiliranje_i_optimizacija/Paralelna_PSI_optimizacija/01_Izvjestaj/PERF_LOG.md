@@ -24,3 +24,11 @@ Vremena 4,140 s i 5,016 s unesena su iz zabilježenih očitanja. Ostala Windows 
 - [V6 – provjera x-koordinate i histogram](../03_Grafikoni/V6_hotspots_histogram.png)
 
 [Sačuvane verzije izvornog koda i poređenja između iteracija](../04_Verzije/README.md).
+
+## Raspored rada na Ryzen 5 2500U · 13.12.2026.
+
+[Nova Windows studija](../../../docs/scaling-2026-12-13-windows/README.md) poredi static, dynamic i guided za V5, uz kontrole na V6. Rezultati za četiri i osam niti mijenjaju redoslijed s drugim sjemenom. Pri 16 niti VTune bilježi veće aktivno čekanje nego pri osam za oba ispitana rasporeda. Mjerenja koriste poseban skup CSV datoteka i 30 prolaza u profileru. Raniji profili sa 100 prolaza ostaju zasebna serija.
+
+## Poređenje aktivnih izvedbi V0–V6 i politika čekanja · 13.12.2026.
+
+[Nova kontrolisana serija](../../../docs/odbrana/README.md) na Ryzen 5 2500U koristi isti program i ulaz za sedam izvedbi. V4 ima najniži medijan upita (108,08 ms), a V6 najniži medijan ukupnog vremena (145,72 ms). Razlika u gradnji je važna za sedam grupa. Dodatno su mjereni ACTIVE, PASSIVE i std::thread te nezavisna propusnost tri vektora. [Izvještaj](../../../docs/odbrana/P07.pdf) razdvaja ove rezultate od arhivskih Intel profila.

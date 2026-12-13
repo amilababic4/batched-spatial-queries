@@ -1,12 +1,47 @@
 # Paralelna grupna obrada prostornih upita (P07)
 
+**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html)**　·　[CPU uživo](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#uzivo)　·　[Mikroarhitektura](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#mikroarhitektura)　·　[CPU po grupama](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#cpu)　·　[Prostorni upit](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#upit)　·　[Grafikoni](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#grafikoni)
+
+Interaktivne poveznice prikazuju javni HTML iz GitHub grane gh-pages preko raw.githack.com. Pri prvom otvaranju odaberi **Open the page** ako se pojavi obavijest. Za CPU uživo na laptopu za odbranu klikni **Otvori P07 CPU uživo** i potvrdi otvaranje aplikacije. Na ostalim uređajima možeš pregledati snimljene rezultate.
+
+[**Grafikoni direktno na GitHubu**](docs/odbrana/PRIKAZ.md) · [**PDF izvještaj**](docs/odbrana/P07.pdf)
+
 Projekat iz predmeta **Paralelni računarski sistemi**, tema **P07: Batched Spatial Queries**.
 
 Cilj projekta je implementirati i optimizovati grupnu obradu prostornih upita nad zajedničkim skupom dvodimenzionalnih tačaka. Fokus je na **pravougaonim prostornim upitima (2D range queries)**, odnosno pronalaženju svih tačaka koje se nalaze unutar zadane pravougaone oblasti.
 
-Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prostorni indeks koristi se **KD-stablo iz biblioteke PSI** ([SpaceTreeLib](https://github.com/ucrparlay/SpaceTreeLib), git submodule u `reference/psi`), a grupa upita se obrađuje paralelno na CPU-u preko **OpenMP-a** (`static` i `dynamic` raspoređivanje) i **ParlayLib-a**.
+Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prostorni indeks koristi se **KD-stablo iz biblioteke PSI** ([SpaceTreeLib](https://github.com/ucrparlay/SpaceTreeLib), git submodule u `reference/psi`), a grupa upita se obrađuje paralelno na CPU-u preko **OpenMP-a** (`static`, `dynamic` i `guided` raspoređivanje) i **ParlayLib-a**.
 
 [**Profiliranje i optimizacija**](3.Profiliranje_i_optimizacija/) · [Završni izvještaj o paralelnoj optimizaciji (PDF)](3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/01_Izvjestaj/P07_Izvjestaj_optimizacija_i_VTune.pdf)
+
+## Materijal za odbranu
+
+**CPU uživo** · Pokreni [CPU-UZIVO.cmd](CPU-UZIVO.cmd), izaberi broj niti i prati zauzetost laptopa i programa psi_parallel u realnom vremenu.
+
+### Provjera mikroarhitekture uživo
+
+Na Windowsu s izgrađenim `build/psi_parallel.exe` i instaliranim VTuneom pokreni [VTune.cmd](tools/VTune.cmd) ili iz korijena projekta u PowerShellu odaberi jednu naredbu.
+
+| Meni | Naredba | Šta pokazuje |
+|---|---|---|
+| 11 | `.\tools\VTune.cmd check` | Model procesora, dostupnost brojača ako je instaliran AMD uProf i pokušaj VTune Microarchitecture Exploration sa 4 niti |
+| 12 | `.\tools\VTune.cmd uarch` | Na podržanom računaru pokreće zasebne profile za 1, 2, 4 i 8 niti uz isti ulaz, OpenMP dynamic, chunk 16 i 300 ponavljanja |
+
+Svako pokretanje ispisuje putanju do novog foldera u `build/vtune-demo`. U njemu su `status.txt` i izvorni VTune logovi. Serija se zaustavlja na prvom neuspjelom mjerenju. Uspješne profile otvori u VTuneu preko **Open Result** i uporedi CPI, Retiring, Front-End Bound, Back-End Bound i Bad Speculation za isti tip jezgre.
+
+Na testiranom Ryzen 5 2500U VTune odbija tu analizu. Opcija 1 prikazuje ranije snimljene Threading i Hotspots profile za poređenje opterećenja. Opcija 6 otvara sekvencijalne Intel profile, iz kojih se ne može zaključiti kako broj niti utječe na mikroarhitekturu.
+
+[Demonstracija i reprodukcija](docs/odbrana/README.md) · [Mjerenja po broju niti](docs/scaling-2026-12-13-windows/VTUNE.md)
+
+## Raspored OpenMP upita
+
+[Mjerenja na Ryzen 5 2500U, testovi i VTune](docs/scaling-2026-12-13-windows/README.md)
+
+Program `psi_parallel` prihvata `--mode omp-guided --threads 8 --chunk 32`.
+Veličina bloka postepeno se smanjuje do zadanog minimuma. Zadnji blok može biti kraći.
+Za izdvojenu dijagnostiku dodaj `--thread-stats`. Program tada na standardni izlaz za
+greške šalje redove `worker,grupa,veličina_tima,nit,upiti,pogoci,aktivno_ms` za paralelne
+režime. Očitavanje sata za svaki upit utiče na trajanje, pa dijagnostiku pokreni odvojeno.
 
 ## Trenutno stanje
 
