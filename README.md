@@ -18,9 +18,20 @@ Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prosto
 
 **CPU uživo** · Pokreni [CPU-UZIVO.cmd](CPU-UZIVO.cmd), izaberi broj niti i prati zauzetost laptopa i programa psi_parallel u realnom vremenu.
 
-[Izvještaj u PDF-u](docs/odbrana/P07.pdf) · [Interaktivni pregled](docs/odbrana/index.html) · [Demonstracija i reprodukcija](docs/odbrana/README.md)
+### Provjera mikroarhitekture uživo
 
-Pokreni `tools\VTune.cmd`. Opcija 6 otvara ranije snimljene Intel mikroarhitekturne profile, 7 lokalni HTML pregled, a 8 novi PDF.
+Na Windowsu s izgrađenim `build/psi_parallel.exe` i instaliranim VTuneom pokreni [VTune.cmd](tools/VTune.cmd) ili iz korijena projekta u PowerShellu odaberi jednu naredbu.
+
+| Meni | Naredba | Šta pokazuje |
+|---|---|---|
+| 11 | `.\tools\VTune.cmd check` | Model procesora, dostupnost brojača ako je instaliran AMD uProf i pokušaj VTune Microarchitecture Exploration sa 4 niti |
+| 12 | `.\tools\VTune.cmd uarch` | Na podržanom računaru pokreće zasebne profile za 1, 2, 4 i 8 niti uz isti ulaz, OpenMP dynamic, chunk 16 i 300 ponavljanja |
+
+Svako pokretanje ispisuje putanju do novog foldera u `build/vtune-demo`. U njemu su `status.txt` i izvorni VTune logovi. Serija se zaustavlja na prvom neuspjelom mjerenju. Uspješne profile otvori u VTuneu preko **Open Result** i uporedi CPI, Retiring, Front-End Bound, Back-End Bound i Bad Speculation za isti tip jezgre.
+
+Na testiranom Ryzen 5 2500U VTune odbija tu analizu. Opcija 1 prikazuje ranije snimljene Threading i Hotspots profile za poređenje opterećenja. Opcija 6 otvara sekvencijalne Intel profile, iz kojih se ne može zaključiti kako broj niti utječe na mikroarhitekturu.
+
+[Demonstracija i reprodukcija](docs/odbrana/README.md) · [Mjerenja po broju niti](docs/scaling-2026-12-13-windows/VTUNE.md)
 
 ## Raspored OpenMP upita
 

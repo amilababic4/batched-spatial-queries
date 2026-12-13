@@ -48,7 +48,7 @@ def previous(analysis, mode, p, digest):
     return None
 
 
-def collect(folder, analysis, mode, p):
+def collect(folder, analysis, mode, p, repeats=30):
     file = profile(folder, analysis, mode, p)
     log = file.parent.with_suffix(".log")
     cmd = [BIN/"vtune.exe", "-collect", analysis]
@@ -58,7 +58,7 @@ def collect(folder, analysis, mode, p):
                 "--mode",mode,"--threads",str(p),"--chunk",str(MODES[mode] or 16),
                 "--n","200000","--m","2000","--groups","7","--w","0.1",
                 "--dist","clustered","--seed","42","--tree-life","reuse",
-                "--no-check","--profile-repeats","30"])
+                "--no-check","--profile-repeats",str(repeats)])
     env = dict(os.environ, OMP_NUM_THREADS=str(p), OMP_DYNAMIC="FALSE",
                OMP_MAX_ACTIVE_LEVELS="1", PARLAY_NUM_THREADS="1")
     llvm = next(Path("build").glob("llvm-mingw-*/bin"), None)
@@ -100,6 +100,44 @@ def archived_profile(name):
     return result
 
 
+def hardware_check(series=False):
+    folder = BASE / datetime.now().strftime("hardware-%Y%m%d-%H%M%S-%f")
+    folder.mkdir(parents=True)
+    print(folder.resolve(), flush=True)
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+        lines = [winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()]
+    amd = Path(os.environ["ProgramFiles"]) / "AMD/AMDuProf/bin/AMDuProfCLI.exe"
+    if not series and amd.is_file():
+        try:
+            result = subprocess.run([amd, "info", "--system"], capture_output=True,
+                                    text=True, errors="replace", timeout=30)
+            info = [s.strip() for s in result.stdout.splitlines()
+                    if re.search("PMC|IBS|Hypervisor", s)]
+            lines.extend(info or ["AMD uProf: nema podataka o brojacima."])
+        except (OSError, subprocess.TimeoutExpired) as error:
+            lines.append(str(error))
+    summary = folder / "status.txt"
+    def save():
+        summary.write_text("\n".join(lines)+"\n", encoding="utf-8")
+    print("\n".join(lines), flush=True)
+    for path in (EXE, BIN/"vtune.exe"):
+        if not path.is_file():
+            lines.append(f"Nedostaje {path}")
+            print(lines[-1])
+            save()
+            return 1
+    save()
+    for p in ([1, 2, 4, 8] if series else [4]):
+        status = collect(folder, "uarch-exploration", "omp-dynamic", p, 300 if series else 100)
+        lines.append(f"{p} niti: {status}")
+        save()
+        if status != "ok":
+            print("Analiza nije zavrsena. Pogledaj .log u ispisanom folderu.")
+            return 1
+    return 0
+
+
 def menu():
     def select(title, options):
         print(title)
@@ -115,7 +153,11 @@ def menu():
             "Otvori snimljeni profil u VTuneu", "Snimi sve analize jedne konfiguracije",
             "Dopuni sve konfiguracije V5", "Pregled rezultata", "Izlaz",
             "Intel Microarchitecture - sekvencijalni PSI (arhiva)",
-            "Interaktivni pregled", "PDF izvjestaj", "CPU po grupama upita (Windows)", "CPU UZIVO"])
+            "Interaktivni pregled", "PDF izvjestaj", "CPU po grupama upita (Windows)", "CPU UZIVO",
+            "Provjera CPU, AMD uProf i VTune", "Mikroarhitektura za 1, 2, 4 i 8 niti"])
+        if action.startswith(("Provjera CPU", "Mikroarhitektura")):
+            hardware_check(series=action.startswith("Mikroarhitektura"))
+            continue
         if action == "CPU UZIVO":
             subprocess.run([sys.executable, str(ROOT/"tools/p07_live.py")])
             continue
@@ -153,12 +195,14 @@ def menu():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action",choices=["demo","all","fresh","open","plan","intel"],nargs="?",default="demo")
+    parser.add_argument("action",choices=["demo","all","fresh","open","plan","intel","check","uarch"],nargs="?",default="demo")
     parser.add_argument("--profile",choices=["baseline","optimized"],default="baseline")
     parser.add_argument("--mode",choices=MODES,default="omp-dynamic")
     parser.add_argument("--threads",type=int,choices=[1,2,4,8,16],default=4)
     parser.add_argument("--analysis",choices=ANALYSES,default="threading")
     a = parser.parse_args()
+    if a.action in ("check", "uarch"):
+        return hardware_check(series=a.action == "uarch")
     if a.action == "intel":
         file = archived_profile(a.profile)
         print(file)
