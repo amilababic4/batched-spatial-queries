@@ -149,3 +149,5 @@ Uz sedam grupa gradnja mreže 128 štedi oko 73 ms prema V5, dok upiti koštaju 
 Dodatna [puna provjera dynamic 16](dynamic-check.csv) za 4 i 8 niti koristi V5 default, seed 42 i glavni ulaz. Oba pokretanja bez opcije --no-check potvrdila su sve ID-jeve. Za ponavljanje koristi komandu najboljeg medijana za sjeme 42 uz izostavljanje --no-check i odgovarajući broj niti. [Omjeri vremena](ratios.csv) daju T4/T8, procentualni pad i T(2L)/T(L) kad postoje obje veličine tima uz isti blok.
 
 [Demonstracija za odbranu, AMD uProf i dodatni VTune grafikoni](DEMO.md)
+
+[VTune meni za odbranu i rezultati svih 16 konfiguracija V5](VTUNE.md)

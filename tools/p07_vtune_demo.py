@@ -1,0 +1,185 @@
+"""VTune demonstracija. Biblioteke iz standardnog Pythona 3.10+."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from datetime import datetime
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+EXE = Path("build/psi_parallel.exe")
+BIN = Path(os.environ["ProgramFiles(x86)"]) / "Intel/oneAPI/vtune/latest/bin64"
+OLD = Path("build/vtune-scaling-2026-12-13-windows")
+BASE = Path("build/vtune-demo")
+ANALYSES = ["uarch-exploration", "memory-access", "threading", "hotspots"]
+MODES = {"seq": 0, "omp-static": 0, "omp-dynamic": 16, "omp-guided": 1}
+CONFIGS = [("seq", 1)] + [(m,p) for p in (1,2,4,8,16) for m in list(MODES)[1:]]
+
+
+def profile(folder, analysis, mode, p):
+    tag = f"{analysis}-{mode}-{p}"
+    return folder / tag / (tag+".vtune")
+
+
+def previous(analysis, mode, p, digest):
+    config = json.loads(Path("docs/scaling-2026-12-13-windows/config.json").read_text())
+    folders = sorted(BASE.glob("*"), reverse=True)
+    if digest == config["exe_sha256"]:
+        folders.append(OLD)
+    for d in folders:
+        file = profile(d,analysis,mode,p)
+        if not file.is_file() or not file.parent.with_suffix(".log").is_file():
+            continue
+        if d == OLD:
+            if not file.parent.with_suffix(".done").exists():
+                continue
+        else:
+            stamp = d/"exe.sha256"
+            if not stamp.exists() or stamp.read_text().strip() != digest:
+                continue
+        if metrics(file)["elapsed_s"]:
+            return file
+    return None
+
+
+def collect(folder, analysis, mode, p):
+    file = profile(folder, analysis, mode, p)
+    log = file.parent.with_suffix(".log")
+    cmd = [BIN/"vtune.exe", "-collect", analysis]
+    if analysis == "hotspots":
+        cmd.extend(["-knob","sampling-mode=sw"])
+    cmd.extend(["-result-dir", file.parent, "--", EXE, "--variant","bulk-local",
+                "--mode",mode,"--threads",str(p),"--chunk",str(MODES[mode] or 16),
+                "--n","200000","--m","2000","--groups","7","--w","0.1",
+                "--dist","clustered","--seed","42","--tree-life","reuse",
+                "--no-check","--profile-repeats","30"])
+    env = dict(os.environ, OMP_NUM_THREADS=str(p), OMP_DYNAMIC="FALSE",
+               OMP_MAX_ACTIVE_LEVELS="1", PARLAY_NUM_THREADS="1")
+    llvm = next(Path("build").glob("llvm-mingw-*/bin"), None)
+    if llvm:
+        env["PATH"] = str(llvm.resolve()) + os.pathsep + env["PATH"]
+    print(analysis, mode, p, flush=True)
+    with log.open("wb") as f:
+        code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=env).returncode
+    report = log.read_text(encoding="utf-8",errors="replace")
+    if code or not file.exists():
+        print(next((s for s in report.splitlines() if "Error:" in s), str(log)))
+        if analysis in ANALYSES[:2] and re.search("not applicable to the current machine microarchitecture|cannot recognize the processor",report):
+            return "unsupported"
+        return "error"
+    print(file)
+    return "ok"
+
+
+def metrics(file):
+    text = file.parent.with_suffix(".log").read_text(encoding="utf-8",errors="replace")
+    def value(pattern):
+        found = re.search(pattern,text,re.M)
+        return found[1] if found else ""
+    return dict(elapsed_s=value(r"Elapsed Time: ([\d.]+)s"),
+                utilization_pct=value(r"Effective CPU Utilization: ([\d.]+)%"),
+                barrier_s=value(r"^\s*_+kmpc_barrier\s+libomp.dll\s+([\d.]+)s"),
+                spin_s=value(r"^\s*Spin Time: ([\d.]+)s"))
+
+
+def menu():
+    def select(title, options):
+        print(title)
+        for i, label in enumerate(options, 1):
+            print(f"  {i}. {label}")
+        while True:
+            answer = input("Izbor: ").strip()
+            if answer.isdigit() and 1 <= int(answer) <= len(options):
+                return options[int(answer)-1]
+
+    while True:
+        action = select("P07 - VTune / V5", [
+            "Otvori snimljeni profil u VTuneu", "Snimi sve analize jedne konfiguracije",
+            "Dopuni sve konfiguracije", "Pregled rezultata", "Izlaz"])
+        if action == "Izlaz":
+            return
+        if action == "Pregled rezultata":
+            path = Path("docs/scaling-2026-12-13-windows/vtune-all.csv")
+            if path.exists():
+                with path.open() as f:
+                    for r in csv.DictReader(f):
+                        if r["analysis"] == "threading":
+                            print(f'{r["mode"]:13} {r["threads"]:>2} niti   CPU {r["utilization_pct"]}%')
+            continue
+        args = ["all"]
+        if not action.startswith("Dopuni"):
+            mode = select("Raspored", list(MODES))
+            t = "1" if mode == "seq" else select("Niti", ["1","2","4","8","16"])
+            args = ["demo","--mode",mode,"--threads",t]
+            if action.startswith("Otvori"):
+                args[0] = "open"
+                args.extend(["--analysis",select("Analiza", ["threading","hotspots",*ANALYSES[:2]])])
+        subprocess.run([sys.executable, __file__, *args])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action",choices=["demo","all","fresh","open","plan"],nargs="?",default="demo")
+    parser.add_argument("--mode",choices=MODES,default="omp-dynamic")
+    parser.add_argument("--threads",type=int,choices=[1,2,4,8,16],default=4)
+    parser.add_argument("--analysis",choices=ANALYSES,default="threading")
+    a = parser.parse_args()
+    p = 1 if a.mode=="seq" else a.threads
+    if a.action=="open":
+        files = [profile(d,a.analysis,a.mode,p) for d in [OLD,*BASE.glob("*") ] if d.is_dir()]
+        files = [f for f in files if f.is_file() and f.parent.with_suffix(".log").is_file()
+                 and metrics(f)["elapsed_s"]]
+        if not files:
+            sys.exit("Nema zavrsenog profila za odabranu konfiguraciju.")
+        file = max(files,key=lambda f:f.stat().st_mtime)
+        print(file)
+        subprocess.Popen([BIN/"vtune-gui.exe", file.resolve()])
+        return
+    if a.action=="plan":
+        for m,t in CONFIGS:
+            print(m,t, *ANALYSES)
+        return
+    folder = BASE / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    folder.mkdir(parents=True)
+    digest = hashlib.sha256(EXE.read_bytes()).hexdigest()
+    (folder/"exe.sha256").write_text(digest)
+    configs = [(a.mode,p)] if a.action=="demo" else CONFIGS
+    failed = False
+    print(folder, flush=True)
+    with (folder/"summary.csv").open("w",newline="") as out:
+        writer = None
+        for analysis in ANALYSES:
+            unsupported = False
+            for mode,t in configs:
+                old = previous(analysis,mode,t,digest) if a.action=="all" and not unsupported else None
+                file = profile(folder,analysis,mode,t)
+                if unsupported:
+                    status = "skipped-unsupported"
+                elif old:
+                    file,status = old,"previous"
+                else:
+                    status = collect(folder,analysis,mode,t)
+                    unsupported = status=="unsupported"
+                    failed |= status=="error"
+                row = dict(analysis=analysis,mode=mode,threads=t,chunk=MODES[mode],status=status,
+                           elapsed_s="",utilization_pct="",barrier_s="",spin_s="")
+                if status in ("ok","previous"):
+                    row.update(metrics(file))
+                    if row["utilization_pct"]:
+                        print("CPU", row["utilization_pct"]+"%",flush=True)
+                if writer is None:
+                    writer = csv.DictWriter(out,fieldnames=row)
+                    writer.writeheader()
+                writer.writerow(row)
+                out.flush()
+    print(folder/"summary.csv")
+    return int(failed)
+
+
+if __name__=="__main__":
+    sys.exit(menu() if len(sys.argv)==1 else main())
