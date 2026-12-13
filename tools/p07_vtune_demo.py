@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -87,6 +88,18 @@ def metrics(file):
                 spin_s=value(r"^\s*Spin Time: ([\d.]+)s"))
 
 
+def archived_profile(name):
+    # VTune pri otvaranju može ažurirati bazu. Original u Git-u ostaje netaknut.
+    source, = ROOT.glob("3.Profil*/Sek*/sirova*/08*/vtune_windows_finalni_ponovo/uarch_"+name)
+    target = BASE / "intel-archive" / source.name
+    if not target.exists():
+        shutil.copytree(source, target)
+    result = target / (source.name+".vtune")
+    if not result.is_file():
+        raise FileNotFoundError(result)
+    return result
+
+
 def menu():
     def select(title, options):
         print(title)
@@ -98,9 +111,18 @@ def menu():
                 return options[int(answer)-1]
 
     while True:
-        action = select("P07 - VTune / V5", [
+        action = select("P07 - VTune i odbrana", [
             "Otvori snimljeni profil u VTuneu", "Snimi sve analize jedne konfiguracije",
-            "Dopuni sve konfiguracije", "Pregled rezultata", "Izlaz"])
+            "Dopuni sve konfiguracije V5", "Pregled rezultata", "Izlaz",
+            "Intel Microarchitecture - sekvencijalni PSI (arhiva)",
+            "Interaktivni pregled", "PDF izvjestaj"])
+        if action.startswith("Intel"):
+            name = select("Intel Raptor Lake - snimljeni rezultati", ["baseline","optimized"])
+            subprocess.run([sys.executable, __file__, "intel", "--profile", name])
+            continue
+        if action in ("Interaktivni pregled", "PDF izvjestaj"):
+            os.startfile(ROOT / "docs/odbrana" / ("index.html" if action.startswith("Inter") else "P07.pdf"))
+            continue
         if action == "Izlaz":
             return
         if action == "Pregled rezultata":
@@ -124,11 +146,17 @@ def menu():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action",choices=["demo","all","fresh","open","plan"],nargs="?",default="demo")
+    parser.add_argument("action",choices=["demo","all","fresh","open","plan","intel"],nargs="?",default="demo")
+    parser.add_argument("--profile",choices=["baseline","optimized"],default="baseline")
     parser.add_argument("--mode",choices=MODES,default="omp-dynamic")
     parser.add_argument("--threads",type=int,choices=[1,2,4,8,16],default=4)
     parser.add_argument("--analysis",choices=ANALYSES,default="threading")
     a = parser.parse_args()
+    if a.action == "intel":
+        file = archived_profile(a.profile)
+        print(file)
+        subprocess.Popen([BIN/"vtune-gui.exe",file.resolve()])
+        return
     p = 1 if a.mode=="seq" else a.threads
     if a.action=="open":
         files = [profile(d,a.analysis,a.mode,p) for d in [OLD,*BASE.glob("*") ] if d.is_dir()]

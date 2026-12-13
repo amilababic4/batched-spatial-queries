@@ -1,0 +1,103 @@
+<!doctype html><html lang="bs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P07 · Prostorni upiti</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#142d40;font:16px/1.5 "Segoe UI",sans-serif}header{background:#102d41;color:white}main,.wrap{max-width:1130px;margin:auto;padding:26px 4%}header small{color:#81e1cc;letter-spacing:2px}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:6px 0 18px}h2{font-size:23px;margin:0 0 10px}h3{margin:0 0 12px}nav,.controls,.grid{display:flex;flex-wrap:wrap;gap:10px}nav button{color:#cde1e9;background:#21465b}button,select{font:inherit;font-weight:600;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button.active,button:hover{background:#8be5d1;color:#102d41}select,button{background:#e5eef1;color:#153c50}label{display:grid;font-size:14px;gap:5px}article{background:white;border:1px solid #dbe5e7;border-radius:12px;padding:22px;margin-bottom:16px;overflow:auto}.grid>article{flex:1 1 340px}p{margin:9px 0 16px;color:#425d6e}strong{color:#007669}.big{font-size:32px;font-weight:700;letter-spacing:-1px}.row{display:grid;grid-template-columns:155px 1fr 94px;align-items:center;gap:10px;margin:11px 0;font-size:14px}i{display:block;height:18px;border-radius:3px;background:#157c80}.row span:last-child{text-align:right}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:9px;border-bottom:1px solid #e3ebee}th{background:#edf4f5}td:first-child,th:first-child{text-align:left}td,.row,.big{font-variant-numeric:tabular-nums}a{color:#006e69}canvas{width:100%;max-width:760px;background:#102d41;border-radius:8px;touch-action:none;cursor:crosshair}footer{font-size:14px;color:#506675;padding:10px 0}#result{overflow-wrap:anywhere}.hint{border-left:4px solid #d89539;padding:10px 14px;background:#fff7e7}section[hidden]{display:none}@media(max-width:600px){article{padding:14px}.row{grid-template-columns:106px 1fr 72px;font-size:12px}.wrap,main{padding:16px}button,select{font-size:14px}}
+</style>
+<header><div class="wrap"><small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small><h1>P07 · Grupna obrada prostornih upita</h1><nav></nav></div></header>
+<main>
+<section><article><h2>Šta određuje najbržu verziju?</h2><p>Ryzen 5 2500U · 200.000 tačaka · 7 × 2.000 upita · grupisana raspodjela · sjeme 42 · jedna gradnja</p>
+<div class="controls"><label>Mjera<select id="metric"><option value="query">Upiti</option><option value="total">Ukupno</option><option value="build">Gradnja</option><option value="prep">Priprema</option><option value="wall">Cijeli proces</option></select></label><label>Polazna verzija<select id="a"></select></label><label>Poredi sa<select id="b"></select></label></div>
+<div id="comparison"></div><div id="bars"></div><p>Medijani u ms iz sedam procesa. Kraća traka znači kraće vrijeme. V0 koristi jednu nit, V1–V6 četiri. Zelena označava izabranu drugu verziju.</p></article>
+<article><h2>Koliko se mjerenja razlikuju?</h2><div id="versions"></div><p>Q1 i Q3 označavaju granice srednjih 50% uzoraka. Medijani faza ne moraju dati medijan ukupnog vremena. U svakoj verziji provjereno je svih 27.367.400 izlaznih ID-jeva u zasebnom prolazu.</p></article></section>
+<section hidden><article><h2>Skaliranje po broju niti</h2><p>Ranija studija skaliranja na Windowsu. Dostupne su samo izmjerene kombinacije. Potvrda ima sedam uzoraka, pilot tri.</p><div id="filters" class="controls"></div><div id="scale"></div></article>
+<article><h2>Kako je posao podijeljen?</h2><div class="controls"><label>Konfiguracija V5<select id="team"></select></label><label>Grupa<select id="group"></select></label><label>Po niti<select id="field"><option>Aktivno vrijeme (ms)</option><option>Upiti</option><option>Pogoci</option></select></label></div><div id="share"></div><p>Poseban dijagnostički prolaz, sjeme 42. Aktivno vrijeme sabira trajanja pojedinačnih upita i može uključiti prekide. ID niti nije broj fizičke jezgre.</p></article>
+<article><h2>Čekanje između zadataka</h2><p>Nova serija V5. Vrijeme upita u ms za dvije vrijednosti OMP_WAIT_POLICY i odvojenu kontrolu sa std::thread.</p><div id="wait"></div></article></section>
+<section hidden><article><h2>VTune Threading · Ryzen 5 2500U</h2><p>V5, 30 prolaza po profilu. Postotak se odnosi na osam logičkih procesora tokom cijele sesije. CPU sekunde na barijeri sabiraju vrijeme niti.</p><div id="cpu"></div></article>
+<article><h2>Microarchitecture Exploration · Intel Raptor Lake</h2><p class="hint">Arhivski sekvencijalni PSI, P-jezgre. Ovi profili imaju druge ulaze i drugi procesor. Jedno snimanje po verziji.</p><div id="intel"></div><p>Memory Bound je dio Back-End Bound. Optimizovana verzija završava manje instrukcija i traje kraće iako CPI raste.</p></article>
+<article><h2>Propusnost tri vektora</h2><p>Efektivni GB/s za a = b + s × c. Veličina obuhvata sva tri niza. Mjerenje uključuje barijere i koristi 24 korisna bajta po elementu.</p><div id="memory"></div><p>Ovo je zaseban test. Iz njega ne možemo utvrditi broj promašaja keša u PSI pretrazi.</p></article></section>
+<section hidden><article><h2>Koje tačke pripadaju upitu?</h2><p>Povuci pravougaonik preko tačaka. Obje granice su uključene. Prikaz koristi mali ilustrativni skup i iste ID-jeve u oba indeksa.</p>
+<div class="controls"><label>Indeks<select id="kind"><option>KD-stablo</option><option>Mreža 8 × 8</option></select></label><label>Raspodjela<select id="dist"><option>Grupisana</option><option>Uniformna</option></select></label><button id="reset">Početni upit</button></div>
+<p></p><canvas width="900" height="495" aria-label="Tačke i granice prostornog indeksa"></canvas><p id="result"></p><p>Zeleno područje je obuhvaćeno u cijelosti. U narandžastim područjima provjeravaju se pojedinačne tačke. Bijele tačke su pogoci. KD prikaz koristi medijanu i do osam tačaka po listu radi čitljivosti.</p></article></section>
+<footer>13. decembar 2026.　·　<a href="P07.pdf">Izvještaj za odbranu</a>　·　<a href="sazetak.csv">Sažetak</a>　·　<a href="serija.csv">Izvorni uzorci</a>　·　<a href="triad.csv">Propusnost</a></footer></main>
+<script>
+const D=/*DATA*/, $=id=>document.getElementById(id), f=(x,d=2)=>Number(x).toFixed(d).replace('.',','), tab=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const opts=list=>list.map(x=>'<option>'+x+'</option>').join('');
+const nav=document.querySelector('nav');
+['Verzije V0–V6','Niti i blokovi','Procesor i memorija','Prostorni upit'].forEach((s,i)=>{
+ const btn=document.createElement('button');btn.textContent=s;nav.append(btn);
+ btn.onclick=()=>{document.querySelectorAll('section').forEach((e,j)=>e.hidden=i!==j);[...nav.children].forEach((b,j)=>b.classList.toggle('active',i===j))};
+});nav.firstChild.click();
+const V=D.versions;
+for(let id of ['a','b'])$(id).innerHTML=opts(V.map(r=>r.v));
+$('b').value='V6';
+function compare(){
+ const k=$('metric').value, x=V.find(r=>r.v===$('a').value), y=V.find(r=>r.v===$('b').value), ratio=x[k][0]/y[k][0], max=Math.max(...V.map(r=>r[k][0]));
+ const overlap=x[k][1]<=y[k][2]&&y[k][1]<=x[k][2];
+ $('comparison').innerHTML='<p><strong class="big">'+f(ratio)+'×</strong>　T('+x.v+') / T('+y.v+') · '+(x===y?'ista verzija':y.v+' traje '+f(Math.abs(100-100/ratio),1)+'% '+(ratio>1?'kraće':'duže'))+'. '+(overlap?'Kvartilni rasponi se preklapaju.':'')+'</p>';
+ $('bars').innerHTML=V.map(r=>'<div class="row"><span>'+r.v+' · '+r.variant+'</span><i style="width:'+100*r[k][0]/max+'%;background:'+(r===y?'#078673':r===x?'#b16522':'#55758e')+'"></i><span>'+f(r[k][0])+' ms</span></div>').join('');
+ $('versions').innerHTML=tab(['Verzija','Režim','Q1','Medijan','Q3','Min','Max','Upita/s'],V.map(r=>[r.v,r.mode,...[1,0,2,3,4].map(i=>f(r[k][i])),f(14e6/r.query[0],0)]));
+}
+['a','b','metric'].forEach(id=>$(id).onchange=compare);compare();
+const fields=['variant','dist','seed','stage','mode','chunk'], captions=['Indeks','Raspodjela','Sjeme','Serija','Raspored','Blok'];
+function filters(){
+ let rows=D.scaling;
+ fields.forEach((key,i)=>{
+ let s=$('sel'+i);
+ if(!s){let l=document.createElement('label');l.textContent=captions[i];s=document.createElement('select');s.id='sel'+i;l.append(s);$('filters').append(l);s.onchange=filters}
+ let old=s.value, choices=[...new Set(rows.map(r=>r[key]))];s.innerHTML=opts(choices);if(choices.includes(old))s.value=old;
+ rows=rows.filter(r=>r[key]===s.value);
+ });
+ $('scale').innerHTML='<p></p>'+tab(['Niti','Medijan (ms)','Q1','Q3','Ubrzanje','Efikasnost','Upita/s'],rows.map(r=>[r.threads,f(r.median_ms),f(r.q1),f(r.q3),r.speedup?f(r.speedup)+'×':'—',r.efficiency_pct?f(r.efficiency_pct)+'%':'—',f(r.qps,0)]))+'<p>Ubrzanje = T(1) / T(p). Crtica označava da nema mjerenja na jednoj niti uz isti blok. Blok 0 označava raspored bez eksplicitne veličine bloka.</p>';
+}
+filters();
+$('wait').innerHTML=tab(['Niti','Raspored','ACTIVE','PASSIVE','std::thread'],[4,8,16].flatMap(p=>['omp-dynamic','omp-guided'].map(mode=>[p,mode,...['ACTIVE','PASSIVE','default'].map(policy=>f(D.series.find(r=>r.p===p&&r.mode===(policy==='default'?'threads':mode)&&r.policy===policy).query[0]))])));
+$('cpu').innerHTML=tab(['Raspored','Niti','CPU','Barijera (CPU s)','Trajanje (s)'],D.vt.map(r=>[r.mode,r.threads,f(r.utilization_pct,1)+'%',r.barrier_s?f(r.barrier_s,3):'—',f(r.elapsed_s,3)]));
+$('intel').innerHTML=tab(['Mjera','Referenca','Optimizovana'],D.intel.map(([n,x,y])=>[n,f(x,n.includes('%')?1:3),f(y,n.includes('%')?1:3)]));
+$('memory').innerHTML=tab(['Radni skup','1 nit','4 niti','8 niti'],['192 KiB','3 MiB','96 MiB'].map((n,i)=>[n,...D.memory.slice(i*3,i*3+3).map(v=>f(v[2]))]));
+$('team').innerHTML=opts(Object.keys(D.workers));$('team').value='omp-guided / 8 niti / blok 1';
+$('group').innerHTML=opts([1,2,3,4,5,6,7]);
+function share(){
+ const rows=D.workers[$('team').value].filter(r=>r[0]===Number($('group').value)-1);
+ const k=[4,2,3][$('field').selectedIndex], max=Math.max(...rows.map(r=>r[k]),.001);
+ const n=rows.filter(r=>r[2]>0).length,ratio=Math.max(...rows.map(r=>r[4]))*rows.length/rows.reduce((s,r)=>s+r[4],0);
+ $('share').innerHTML='<p>Aktivne niti <strong>'+n+' / '+rows.length+'</strong> · Najduže vrijeme / prosjek <strong>'+f(ratio)+'×</strong></p>'+rows.map(r=>'<div class="row"><span>Nit '+r[1]+'</span><i style="width:'+100*r[k]/max+'%"></i><span>'+f(r[k],k===4?2:0)+'</span></div>').join('');
+}
+['team','group','field'].forEach(id=>$(id).onchange=share);share();
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),W=900,H=495;
+let start=null,q=[.19,.24,.68,.71];
+function draw(){
+ let seed=42,rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const pts=Array.from({length:220},(_,id)=>{
+  let c=[[.22,.32],[.72,.48],[.47,.78]][id%3];
+  return [0,1].map(i=>$('dist').selectedIndex?rand():c[i]+(rand()+rand()+rand()-1.5)*.14).concat(id);
+ });
+ const inside=p=>p[0]>=q[0]&&p[0]<=q[2]&&p[1]>=q[1]&&p[1]<=q[3];
+ const hits=new Set();let tests=0,bulk=0;
+ ctx.clearRect(0,0,W,H);ctx.strokeStyle='#66869c';
+ function visit(a,r,depth){
+  const [x,y,u,v]=r,full=q[0]<=x&&q[1]<=y&&q[2]>=u&&q[3]>=v,out=u<q[0]||x>q[2]||v<q[1]||y>q[3];
+  if(!full&&!out&&!$('kind').selectedIndex&&a.length>8){
+   const d=depth%2,mid=a.length>>1;a.sort((p,s)=>p[d]-s[d]);
+   const t=(a[mid-1][d]+a[mid][d])/2,L=r.slice(),R=r.slice();L[d+2]=R[d]=t;
+   visit(a.slice(0,mid),L,depth+1);visit(a.slice(mid),R,depth+1);return;
+  }
+  ctx.fillStyle=out?'#102d41':full?'#126956':'#784927';
+  ctx.fillRect(x*W,y*H,(u-x)*W,(v-y)*H);ctx.strokeRect(x*W,y*H,(u-x)*W,(v-y)*H);
+  if(out)return;
+  if(full)bulk+=a.length;else tests+=a.length;
+  a.forEach(p=>{if(full||inside(p))hits.add(p[2])});
+ }
+ if($('kind').selectedIndex){
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++)visit(pts.filter(p=>Math.floor(8*p[0])===i&&Math.floor(8*p[1])===j),[i/8,j/8,(i+1)/8,(j+1)/8],0);
+ }else visit(pts.slice(),[0,0,1,1],0);
+ if(pts.some(p=>inside(p)!==hits.has(p[2])))throw Error('ID');
+ pts.forEach(([x,y,id])=>{ctx.beginPath();ctx.fillStyle=hits.has(id)?'#fff':'#83a8be';ctx.arc(x*W,y*H,hits.has(id)?4:2.5,0,2*Math.PI);ctx.fill()});
+ ctx.save();ctx.lineWidth=3;ctx.strokeStyle='#81ffe1';ctx.strokeRect(q[0]*W,q[1]*H,(q[2]-q[0])*W,(q[3]-q[1])*H);ctx.restore();
+ $('result').innerHTML='<strong>'+hits.size+' pogodaka</strong> · '+bulk+' grupno upisanih ID-jeva · '+tests+' pojedinačnih provjera · provjera svih 220 tačaka prošla<br>ID-jevi: '+[...hits].sort((a,b)=>a-b).join(', ');
+}
+function pos(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(x=>Math.min(1,Math.max(0,x)))}
+canvas.onpointerdown=e=>{start=pos(e);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!start)return;let [x,y]=pos(e),[u,v]=start;q=[Math.min(x,u),Math.min(y,v),Math.max(x,u),Math.max(y,v)];draw()};
+canvas.onpointerup=e=>{canvas.onpointermove(e);start=null};canvas.onpointercancel=()=>start=null;
+$('kind').onchange=$('dist').onchange=draw;$('reset').onclick=()=>{q=[.19,.24,.68,.71];draw()};draw();
+</script></html>

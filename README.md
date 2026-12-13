@@ -8,6 +8,12 @@ Sekvencijalni brute-force algoritam služi kao referenca za tačnost. Kao prosto
 
 [**Profiliranje i optimizacija**](3.Profiliranje_i_optimizacija/) · [Završni izvještaj o paralelnoj optimizaciji (PDF)](3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/01_Izvjestaj/P07_Izvjestaj_optimizacija_i_VTune.pdf)
 
+## Materijal za odbranu
+
+[Izvještaj u PDF-u](docs/odbrana/P07.pdf) · [Interaktivni pregled](docs/odbrana/index.html) · [Demonstracija i reprodukcija](docs/odbrana/README.md)
+
+Pokreni `tools\VTune.cmd`. Opcija 6 otvara ranije snimljene Intel mikroarhitekturne profile, 7 lokalni HTML pregled, a 8 novi PDF.
+
 ## Raspored OpenMP upita
 
 [Mjerenja na Ryzen 5 2500U, testovi i VTune](docs/scaling-2026-12-13-windows/README.md)
