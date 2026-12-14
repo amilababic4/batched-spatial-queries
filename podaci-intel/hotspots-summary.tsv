@@ -1,0 +1,38 @@
+Hierarchy Level	Metric Name	Metric Value
+0	Elapsed Time	1.452117
+1	CPU Time	4.062686
+2	Effective Time	3.648690
+2	Spin Time	0.397977
+3	Imbalance or Serial Spinning	0.028423
+3	Lock Contention	0.0
+3	Other	0.369554
+2	Overhead Time	0.016018
+3	Creation	0.016018
+3	Scheduling	0.0
+3	Reduction	0.0
+3	Atomics	0.0
+3	Other	0.0
+1	Total Thread Count	4
+1	Paused Time	0.0
+0	Top Hotspots	""
+0	Function	Module	CPU Time	% of CPU Time(%)
+0	p07_obidji_cvorove	psi_parallel.exe	1.014849	25.0
+0	p07::unutra	psi_parallel.exe	0.794576	19.6
+0	std::vector<int,std::allocator<int> >::insert	psi_parallel.exe	0.649561	16.0
+0	p07_provjeri_tacke_lista	psi_parallel.exe	0.403797	9.9
+0	std::vector<int,std::allocator<int> >::push_back	psi_parallel.exe	0.393410	9.7
+0	[Others]	N/A	0.806494	19.9
+0	Collection and Platform Info	""
+1	Application Command Line	psi_parallel.exe "--variant" "bulk-local" "--mode" "omp-dynamic" "--threads" "4" "--chunk" "16" "--n" "200000" "--m" "2000" "--groups" "7" "--w" "0.1" "--seed" "42" "--dist" "clustered" "--tree-life" "reuse" "--no-check" "--profile-repeats" "100"
+1	Operating System	Microsoft Windows 11
+1	Result Size	4477064
+1	Collection start time	11:33:45 14/12/2026 UTC
+1	Collection stop time	11:33:47 14/12/2026 UTC
+1	Collector Type	User-mode sampling and tracing
+1	CPU	""
+2	Name	Intel(R) microarchitecture code named Raptorlake-P
+2	Frequency	2611209671
+2	Logical CPU Count	12
+2	Cache Allocation Technology	""
+3	Level 2 capability	not detected
+3	Level 3 capability	not detected
