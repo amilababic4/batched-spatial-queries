@@ -1,0 +1,24 @@
+==================== PSI bulk-local ====================
+Postavka stabla:              default (reuse)
+Tacaka (N):                   200000
+Pravougaonika po grupi:       2000
+Sirina pravougaonika:         0.1
+Raspodjela / seed:            clustered / 42
+Grupa upita / izgradnji:      7 / 1
+Nacin / stvarni broj niti:    omp-dynamic / 4
+Pocetni kapacitet / rast:     64 / 2
+
+-------------------- VRIJEME (jedan prolaz) --------------------
+Priprema podataka:            8.637 ms
+Izgradnja stabla:             37.188 ms
+Prva grupa upita:             77.915 ms
+Preostale grupe upita:        38.517 ms
+Svi upiti:                    116.432 ms
+Ukupno (direktno izmjereno):  162.262 ms
+Vrijeme po upitu:             8.32 us
+QPS (upita u sekundi):        120242
+
+-------------------- PROVJERA --------------------
+Pronadjenih tacaka:           27376150
+Kontrolni zbir:               18993279572017061
+OK: svih 14000 upita daje iste ID-jeve kao brute-force.

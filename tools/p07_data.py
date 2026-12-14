@@ -72,7 +72,17 @@ def data():
         key="/".join([r["mode"],r["team"],r["group"],r["rep"]])
         group=load.setdefault(key,[float(r["wall_ms"]),float(r["process_ms"]),int(r["logical"]),[]])
         group[3].append([int(r["worker"]),float(r["thread_ms"]),int(r["queries"]),int(r["hits"])])
+    intel_parallel = read(OUT/"intel-paralelno-mikroarhitektura.csv")
+    intel_hotspots = read(OUT/"intel-hotspots-funkcije.csv")
+    intel_cpu = read(OUT/"intel-paralelno-opterecenje.csv")
+    assert [r["n"] for r in intel_parallel] == ["1", "2", "4", "8"]
+    assert len(intel_hotspots) == 5 and intel_hotspots[0]["funkcija"] == "p07_obidji_cvorove"
+    assert [r["niti"] for r in intel_cpu] == ["1", "2", "4", "8", "12"]
+    for row in intel_cpu:
+        for field in ("proteklo_s", "cpu_s", "prosjecno_logickih_procesora", "udio_svih_logickih_posto"):
+            row[field] = float(row[field].replace(",", "."))
     return dict(load=load,usage=read(OUT/"cpu.csv"),versions=versions,series=series,memory=memory,intel=intel,workers=workers,
+                intelParallel=intel_parallel, intelHotspots=intel_hotspots, intelCpu=intel_cpu,
                 vt=[r for r in read(OLD/"vtune-all.csv") if r["analysis"]=="threading"],
                 scaling=read(OLD/"summary.csv"),balance=read(OLD/"balance.csv"))
 

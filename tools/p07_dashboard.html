@@ -1,58 +1,77 @@
 <!doctype html><html lang="bs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>P07 · Prostorni upiti</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#142d40;font:16px/1.5 "Segoe UI",sans-serif}header{background:#102d41;color:white}main,.wrap{max-width:1130px;margin:auto;padding:26px 4%}header small{color:#81e1cc;letter-spacing:2px}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:6px 0 18px}h2{font-size:23px;margin:0 0 10px}h3{margin:0 0 12px}nav,.controls,.grid{display:flex;flex-wrap:wrap;gap:10px}nav button{color:#cde1e9;background:#21465b}button,select{font:inherit;font-weight:600;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button.active,button:hover{background:#8be5d1;color:#102d41}select,button{background:#e5eef1;color:#153c50}label{display:grid;font-size:14px;gap:5px}article{background:white;border:1px solid #dbe5e7;border-radius:12px;padding:22px;margin-bottom:16px;overflow:auto}.grid>article{flex:1 1 340px}p{margin:9px 0 16px;color:#425d6e}strong{color:#007669}.big{font-size:32px;font-weight:700;letter-spacing:-1px}.row{display:grid;grid-template-columns:155px 1fr 94px;align-items:center;gap:10px;margin:11px 0;font-size:14px}i{display:block;height:18px;border-radius:3px;background:#157c80}.row span:last-child{text-align:right}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:9px;border-bottom:1px solid #e3ebee}th{background:#edf4f5}td:first-child,th:first-child{text-align:left}td,.row,.big{font-variant-numeric:tabular-nums}a{color:#006e69}canvas{width:100%;max-width:760px;background:#102d41;border-radius:8px;touch-action:none;cursor:crosshair}footer{font-size:14px;color:#506675;padding:10px 0}#result{overflow-wrap:anywhere}.hint{border-left:4px solid #d89539;padding:10px 14px;background:#fff7e7}section[hidden]{display:none}@media(max-width:600px){article{padding:14px}.row{grid-template-columns:106px 1fr 72px;font-size:12px}.wrap,main{padding:16px}button,select{font-size:14px}}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#142d40;font:16px/1.5 "Segoe UI",sans-serif}header{background:#102d41;color:white}main,.wrap{max-width:1130px;margin:auto;padding:26px 4%}header small{color:#81e1cc;letter-spacing:2px}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:6px 0 18px}h2{font-size:23px;margin:0 0 10px}h3{margin:0 0 12px}nav,.controls,.grid{display:flex;flex-wrap:wrap;gap:10px}nav button{color:#cde1e9;background:#21465b}button,select{font:inherit;font-weight:600;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button.active,button:hover{background:#8be5d1;color:#102d41}select,button{background:#e5eef1;color:#153c50}label{display:grid;font-size:14px;gap:5px}article{background:white;border:1px solid #dbe5e7;border-radius:12px;padding:22px;margin-bottom:16px;overflow:auto}.grid>article{flex:1 1 340px}p{margin:9px 0 16px;color:#425d6e}strong{color:#007669}.big{font-size:32px;font-weight:700;letter-spacing:-1px}.row{display:grid;grid-template-columns:155px 1fr 94px;align-items:center;gap:10px;margin:11px 0;font-size:14px}i{display:block;height:18px;border-radius:3px;background:#157c80}.row span:last-child{text-align:right}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:9px;border-bottom:1px solid #e3ebee}th{background:#edf4f5}td:first-child,th:first-child{text-align:left}td,.row,.big{font-variant-numeric:tabular-nums}a{color:#006e69}canvas{width:100%;max-width:760px;background:#102d41;border-radius:8px;touch-action:none;cursor:crosshair}footer{font-size:14px;color:#506675;padding:10px 0}#result{overflow-wrap:anywhere}.hint{border-left:4px solid #d89539;padding:10px 14px;background:#fff7e7}section[hidden]{display:none}@media(max-width:600px){article{padding:14px}.row{grid-template-columns:106px 1fr 72px;font-size:12px}.wrap,main{padding:16px}button,select{font-size:14px}table{white-space:normal;font-size:11px;table-layout:fixed}td,th{padding:7px 3px;overflow-wrap:anywhere}article{overflow-x:auto}}
 </style>
-<header><div class="wrap"><small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small><h1>P07 · Grupna obrada prostornih upita</h1><nav></nav><a style="color:#9ff3df;display:inline-block;margin-top:16px" href="P07.pdf">Otvori izvještaj (PDF) ↗</a></div></header>
+<header><div class="wrap"><small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small><h1>P07 · Grupna obrada prostornih upita</h1><nav></nav><a style="color:#9ff3df;display:inline-block;margin-top:16px" href="P07-zavrsni-izvjestaj.pdf">Otvori završni izvještaj (PDF) ↗</a></div></header>
 <main>
-<section><article><h2>Šta određuje najbržu verziju?</h2><p>Ryzen 5 2500U · 200.000 tačaka · 7 × 2.000 upita · grupisana raspodjela · sjeme 42 · jedna gradnja</p>
+<section><article><h2>Šta radi projekat?</h2><p>Jedna grupa sadrži više pravougaonih prostornih upita nad zajedničkim skupom 2D tačaka. Program za svaki upit vraća ID-jeve tačaka unutar pravougaonika, uključujući granice. PSI KD-stablo ili uniformna mreža ubrzavaju pretragu; nezavisni upiti mogu se rasporediti na više OpenMP niti. Brute-force provjera služi kao referenca tačnosti.</p><p>Na ovoj stranici rezultati su razdvojeni prema računaru i metodi mjerenja. Prostorni prikaz ispod je ilustracija, a ne mjerenje C++ programa.</p></article><article><h2>Poređenje verzija</h2><p>Ryzen 5 2500U · 200.000 tačaka · 7 × 2.000 upita · grupisana raspodjela · sjeme 42 · jedna gradnja</p>
 <div class="controls"><label>Mjera<select id="metric"><option value="query">Upiti</option><option value="total">Ukupno</option><option value="build">Gradnja</option><option value="prep">Priprema</option><option value="wall">Cijeli proces</option></select></label><label>Polazna verzija<select id="a"></select></label><label>Poredi sa<select id="b"></select></label></div>
 <div id="comparison"></div><div id="bars"></div><p>Medijani u ms iz sedam procesa. Kraća traka znači kraće vrijeme. V0 koristi jednu nit, V1–V6 četiri. Zelena označava izabranu drugu verziju.</p></article>
 <article><h2>Koliko se mjerenja razlikuju?</h2><div id="versions"></div><p>Q1 i Q3 označavaju granice srednjih 50% uzoraka. Medijani faza ne moraju dati medijan ukupnog vremena. U svakoj verziji provjereno je svih 27.367.400 izlaznih ID-jeva u zasebnom prolazu.</p></article></section>
-<section hidden><article><h2>Skaliranje po broju niti</h2><p>Ranija studija skaliranja na Windowsu. Dostupne su samo izmjerene kombinacije. Potvrda ima sedam uzoraka, pilot tri.</p><div id="filters" class="controls"></div><div id="scale"></div></article>
+<section hidden><article><h2>Skaliranje po broju niti</h2><p>Ryzen 5 2500U · Windows. Dostupne su samo izmjerene kombinacije. Potvrda ima sedam uzoraka, pilot tri.</p><div id="filters" class="controls"></div><div id="scale"></div></article>
 <article><h2>Kako je posao podijeljen?</h2><div class="controls"><label>Konfiguracija V5<select id="team"></select></label><label>Grupa<select id="group"></select></label><label>Po niti<select id="field"><option>Aktivno vrijeme (ms)</option><option>Upiti</option><option>Pogoci</option></select></label></div><div id="share"></div><p>Poseban dijagnostički prolaz, sjeme 42. Aktivno vrijeme sabira trajanja pojedinačnih upita i može uključiti prekide. ID niti nije broj fizičke jezgre.</p></article>
 <article><h2>Čekanje između zadataka</h2><p>Nova serija V5. Vrijeme upita u ms za dvije vrijednosti OMP_WAIT_POLICY i odvojenu kontrolu sa std::thread.</p><div id="wait"></div></article></section>
 <section hidden><article><h2>VTune Threading · Ryzen 5 2500U</h2><p>V5, 30 prolaza po profilu. Postotak se odnosi na osam logičkih procesora tokom cijele sesije. CPU sekunde na barijeri sabiraju vrijeme niti.</p><div id="cpu"></div></article>
-<article><h2>Microarchitecture Exploration · Intel Raptor Lake</h2><p class="hint">Arhivski sekvencijalni PSI, P-jezgre. Ovi profili imaju druge ulaze i drugi procesor. Jedno snimanje po verziji.</p><div id="intel"></div><p>Memory Bound je dio Back-End Bound. Optimizovana verzija završava manje instrukcija i traje kraće iako CPI raste.</p></article>
 <article><h2>Propusnost tri vektora</h2><p>Efektivni GB/s za a = b + s × c. Veličina obuhvata sva tri niza. Mjerenje uključuje barijere i koristi 24 korisna bajta po elementu.</p><div id="memory"></div><p>Ovo je zaseban test. Iz njega ne možemo utvrditi broj promašaja keša u PSI pretrazi.</p></article></section>
 <section hidden><article><h2>Koje tačke pripadaju upitu?</h2><p>Povuci pravougaonik preko tačaka. Obje granice su uključene. Prikaz koristi mali ilustrativni skup i iste ID-jeve u oba indeksa.</p>
 <div class="controls"><label>Indeks<select id="kind"><option>KD-stablo</option><option>Mreža 8 × 8</option></select></label><label>Raspodjela<select id="dist"><option>Grupisana</option><option>Uniformna</option></select></label><button id="reset">Početni upit</button></div>
 <p></p><canvas width="900" height="495" aria-label="Tačke i granice prostornog indeksa"></canvas><p id="result"></p><p>Zeleno područje je obuhvaćeno u cijelosti. U narandžastim područjima provjeravaju se pojedinačne tačke. Bijele tačke su pogoci. KD prikaz koristi medijanu i do osam tačaka po listu radi čitljivosti.</p></article></section>
 <section hidden>
 <article><h2>Koliko procesora koriste upiti?</h2>
-<p>Windows · V5 · 8 logičkih procesora · 60 ponavljanja iste grupe · 3 procesa po konfiguraciji. Mjerenje obuhvata pretragu, upis, raspoređivanje i aktivno čekanje. Gradnja indeksa je izvan intervala.</p>
+<p>Ryzen 5 2500U · Windows · V5 · 8 logičkih procesora · 60 ponavljanja iste grupe · 3 procesa po konfiguraciji. Mjerenje obuhvata pretragu, upis, raspoređivanje i aktivno čekanje. Gradnja indeksa je izvan intervala.</p>
 <div class="controls"><label>Raspored<select id="cmode"><option>omp-dynamic</option><option>omp-guided</option><option>omp-static</option><option>seq</option></select></label><label>Broj niti<select id="cthreads"></select></label><label>Grupa<select id="cgroup"></select></label><label>Pokretanje<select id="crep"></select></label></div>
 <div id="loadTotal"></div><div id="loadBars"></div>
 <p>Trake prikazuju medijan tri pokretanja po grupi. Odaberi grupu i pokretanje za detalje o radnicima.</p></article>
 <article><h2>Radnici odabrane grupe</h2><div id="details"></div><p>Udio laptopa je CPU vrijeme niti podijeljeno proteklim vremenom grupe i brojem logičkih procesora. Zbog grubog koraka Windows sata zbir može odstupati od procesnog mjerenja. ID radnika ne označava fizičku jezgru.</p></article>
-<article><h2>Svi rasporedi · sedam grupa zajedno</h2><div id="allLoad"></div><p>Za svaki proces sabrani su intervali sedam grupa prije računanja postotka. Ovdje je prikazan medijan tri procesa. Visoka zauzetost može uključivati čekanje na barijeri. Za vrijeme upita bez instrumentacije koristi karticu Niti i blokovi.</p></article>
+<article><h2>Svi rasporedi · sedam grupa zajedno</h2><div id="allLoad"></div><p>Za svaki proces sabrani su intervali sedam grupa prije računanja postotka. Ovdje je prikazan medijan tri procesa. Visoka zauzetost može uključivati čekanje na barijeri. Za vrijeme upita bez instrumentacije koristi karticu Performanse.</p></article>
 </section>
 <section hidden><article><h2>Grafikoni i izvještaj</h2>
-<p><a href="P07.pdf">Otvori PDF izvještaj na devet stranica</a> · <a href="cpu.csv">CPU po grupama (CSV)</a></p>
+<p><a href="P07-zavrsni-izvjestaj.pdf">Završni izvještaj (PDF)</a> · <a href="P07-zavrsni-izvjestaj.html">Uređivi izvještaj (HTML)</a> · <a href="P07.pdf">Raniji izvještaj (PDF)</a> · <a href="cpu.csv">CPU po grupama (CSV)</a></p>
 <p>Odaberi grafikon za prikaz u punoj veličini. Prikazani su snimljeni rezultati. Za opterećenje uživo na laptopu pokreni CPU-UZIVO.cmd.</p>
-<div id="gallery"></div></article></section>
-<section hidden><article><h2>Mikroarhitektura · Intel Raptor Lake</h2>
+<details><summary>Prikaži arhivirane grafikone Ryzen mjerenja</summary><div id="gallery"></div></details></article></section>
+<section hidden><article><h2>Paralelni PSI · Intel VTune Microarchitecture Exploration</h2>
+<p>Intel Core i7-1355U · V5 bulk-local · OpenMP dynamic, blok 16 · 200.000 tačaka · 7 × 2.000 upita · grupisana raspodjela · sjeme 42 · 100 prolaza uz ponovnu upotrebu indeksa. Jedan profil za svaku konfiguraciju.</p>
+<div id="intelParallelTable"></div>
+<p>Četiri kategorije prikazuju udjele procesorskih slotova na P-jezgrama; CPI obuhvata obje vrste jezgri. Kod jedne i dvije niti Bad Speculation je oko 41%, dok kod četiri i osam Back-End iznosi oko 32%. Ukupni CPI je od 0,854 do 1,064 između jedne i osam niti. To su opisni nalazi pojedinačnih profila, a različita upotreba P i E jezgri, migracija niti, frekvencija i multiplexing sprečavaju zaključak da su promjene uzrokovane samo brojem niti.</p>
+<p>Profil uključuje pripremu, gradnju i ponovljene upite; nije mjerenje jednog prolaza bez profilera. Profilirani prolazi preskaču provjeru, ali zasebna kontrola za četiri niti potvrdila je svih 14.000 upita prema brute-forceu. Isti broj pogodaka i kontrolni zbir zabilježeni su u sva četiri profila. VTune nije pronašao simbole za neke Windows biblioteke, što ograničava detaljnu analizu tih funkcija.</p>
+<p><a href="intel-paralelno-mikroarhitektura.csv">Podaci profila (CSV)</a> · <a href="intel-paralelno-analiza.md">Metodologija i ograničenja</a></p></article><article><h2>Hotspots paralelnog PSI-ja · Intel i7-1355U</h2>
+<p>V5 bulk-local · četiri niti · OpenMP dynamic, blok 16 · 200.000 tačaka, sedam grupa po 2.000 upita · clustered, sjeme 42. Jedan VTune Hotspots profil sa 100 prolaza; Clang 22.1.7, LLVM OpenMP 22.1.7 i PDB simboli.</p>
+<div id="intelHotspotsTable"></div>
+<p>Profil cijelog procesa: 1,452 s proteklog i 4,063 CPU s. CPU vrijeme sabira niti; Self je vrijeme pripisano samoj funkciji, bez vremena njenih pozvanih funkcija. Ukupno Spin Time iznosi 0,398 CPU s, od čega je 0,370 s označeno kao Other; to ne identificira jedan uzrok čekanja.</p>
+<p>Odvojena provjera ovog builda potvrdila je svih 14.000 upita prema brute-forceu. U profilnom prolazu provjera je isključena; 100 prolaza ponovo koristi indeks i kapacitet izlaza. Jedan uzorak ne utvrđuje stabilnost ni uzrok troška. Nije moguće odrediti koliko od insert/push_back otpada na alokaciju ili kopiranje bez dodatnog mjerenja.</p>
+<p>Ovaj Clang/LLVM OpenMP build i softverski Hotspots nisu upareno mjerenje ranijih Intel GCC/libgomp hardverskih profila. Ryzen rezultati su na drugom računaru. Dio lokacija u libomp.dll ostaje bez imena.</p>
+<p><a href="intel-hotspots-funkcije.csv">Podaci o funkcijama (CSV)</a> · <a href="intel-hotspots-analiza.md">Metodologija i ograničenja</a> · <a href="P07-zavrsni-izvjestaj.pdf">Ažurirani završni izvještaj (PDF)</a></p></article><article><h2>Mikroarhitektura · Intel Raptor Lake</h2>
 <p class="hint">Snimljeno u Intel VTune Microarchitecture Exploration na Intel računaru. Ovo su rezultati sekvencijalnog PSI-ja. Na Ryzen laptopu hardverski brojači nisu bili dostupni.</p>
 <p>Uporedi referentnu i optimizovanu verziju. Svaka traka prikazuje raspodjelu na P-jezgrama. Vrijednosti su zaokružene na jednu decimalu.</p>
 <div id="micrograph"></div><div id="microtable"></div>
 <p>Memory Bound je dio Back-End Bound. Optimizovana verzija završava oko 29% manje instrukcija, pa je ukupno trajanje kraće uprkos većem CPI-ju.</p>
 <p>Ulaz · 200.000 tačaka, 20.000 uniformnih upita, širina 0,02 i 20 ponavljanja. Jedan profil po verziji. Za originalni prikaz na laptopu odaberi opciju 6 u tools/VTune.cmd.</p></article></section>
-<section hidden><article><h2>Opterećenje procesora uživo</h2>
-<p>Na laptopu za odbranu otvori Windows aplikaciju, izaberi 4 niti i nakon nekoliko sekundi pređi na 8. Žuta linija prati cijeli laptop, zelena samo proces psi_parallel.</p>
-<p style="margin:28px 0"><a style="display:inline-block;padding:13px 21px;color:white;background:#006e67;border-radius:8px;text-decoration:none;font-weight:600" href="p07cpu://open">Otvori P07 CPU uživo ↗</a></p>
-<p>Preglednik može zatražiti dozvolu za pokretanje aplikacije. Ako se ništa ne otvori, dvoklikni prečicu P07 - CPU UZIVO na radnoj površini. Na drugim uređajima dostupna su sačuvana mjerenja.</p>
+<section hidden><article><h2>Opterećenje paralelnog programa · Intel i7-1355U</h2>
+<p>Windows, 12 logičkih procesora · V5 bulk-local · OpenMP dynamic, blok 16 · 200.000 tačaka, 7 × 2.000 upita · grupisane tačke, sjeme 42. Po jedno pokretanje sa 100 prolaza po broju niti.</p>
+<div id="intelCpuTable"></div>
+<p>Procesno CPU vrijeme podijeljeno proteklim vremenom cijelog procesa; procenat je dodatno podijeljen s 12 logičkih procesora. Uključuje pripremu i aktivno čekanje. Ponavljanja koriste već izgrađen indeks i kapacitet izlaznih vektora. To nisu mjerenja jednog prolaza niti isključivo korisnog rada. Jedan uzorak po konfiguraciji ne pokazuje varijabilnost.</p>
+<p><a href="intel-paralelno-opterecenje.csv">Izvorni podaci</a></p></article><article><h2>Opterećenje procesora uživo</h2>
+<p>Za mjerenje uživo na računaru za odbranu otvori Windows aplikaciju, izaberi 4 niti i nakon nekoliko sekundi pređi na 8. Žuta linija prati cijeli laptop, zelena samo proces psi_parallel.</p>
+<p>U lokalnoj kopiji repozitorija na Windowsu dvoklikni <strong>CPU-UZIVO.cmd</strong>. Potrebni su Python s Tk i ranije izgrađeni <code>build/psi_parallel.exe</code>. Zaustavljanje i promjena broja niti dostupni su u lokalnom prozoru. Web-stranica prikazuje sačuvane rezultate i ne pokreće lokalni program sama.</p>
 <p><a href="#cpu">Pregledaj CPU po grupama</a> · <a href="#mikroarhitektura">Pogledaj Intel mikroarhitekturu</a> · <a href="#upit">Isprobaj prostorni upit</a></p>
 </article></section>
-<footer>13. decembar 2026.　·　<a href="P07.pdf">Izvještaj za odbranu</a>　·　<a href="sazetak.csv">Sažetak</a>　·　<a href="serija.csv">Izvorni uzorci</a>　·　<a href="triad.csv">Propusnost</a></footer></main>
+<footer>Mjerenja: 13–14. decembar 2026.　·　<a href="P07-zavrsni-izvjestaj.pdf">Završni izvještaj</a>　·　<a href="sazetak.csv">Sažetak</a>　·　<a href="serija.csv">Izvorni uzorci</a>　·　<a href="triad.csv">Propusnost</a></footer></main>
 <script>
 const D=/*DATA*/, $=id=>document.getElementById(id), f=(x,d=2)=>Number(x).toFixed(d).replace('.',','), tab=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 const opts=list=>list.map(x=>'<option>'+x+'</option>').join('');
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('intelParallelTable').innerHTML=tab(['Niti','CPI · cijeli proces','Retiring · P','Front-End · P','Bad Speculation · P','Back-End · P','MUX'],D.intelParallel.map(r=>[r.n,f(r.cpi,3),f(r.retiring,1)+'%',f(r.frontend,1)+'%',f(r.speculation,1)+'%',f(r.backend,1)+'%',f(r.mux,3)]));
+$('intelHotspotsTable').innerHTML=tab(['Funkcija','CPU vrijeme: Self (s)','Udio ukupnog CPU vremena'],D.intelHotspots.map(r=>[esc(r.funkcija),f(r.cpu_self_s,3),f(r.udio_cpu_pct,1)+'%']));
+$('intelCpuTable').innerHTML=tab(['Niti','Prosječno zauzetih logičkih procesora','Udio ukupnog CPU kapaciteta'],D.intelCpu.map(r=>[r.niti,f(r.prosjecno_logickih_procesora),f(r.udio_svih_logickih_posto,1)+'%']));
+
 const nav=document.querySelector('nav');
-const routes=['verzije','niti','procesor','upit','cpu','grafikoni','mikroarhitektura','uzivo'];
+// Stare poveznice ostaju važeće, ali se srodni prikazi otvaraju zajedno.
+const groups=[{hash:'verzije',aliases:['verzije','upit'],sections:[0,3]},{hash:'niti',aliases:['niti'],sections:[1]},{hash:'cpu',aliases:['cpu','uzivo'],sections:[4,7]},{hash:'mikroarhitektura',aliases:['mikroarhitektura','procesor'],sections:[6,2]},{hash:'grafikoni',aliases:['grafikoni'],sections:[5]}];
 function showPage(){
- const i=Math.max(0,routes.indexOf(location.hash.slice(1)));
- document.querySelectorAll('section').forEach((e,j)=>e.hidden=i!==j);
- [...nav.children].forEach((b,j)=>b.classList.toggle('active',i===j));
+ const i=Math.max(0,groups.findIndex(g=>g.aliases.includes(location.hash.slice(1))));
+ document.querySelectorAll('section').forEach((e,j)=>e.hidden=!groups[i].sections.includes(j));
+ [...nav.children].forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-current',i===j?'page':'false')});
 }
 window.addEventListener('hashchange',showPage);
 const images=[['vtune-all','VTune · iskorištenost procesora i čekanje'],['scaling','Vrijeme upita, ubrzanje i efikasnost'],['blocks','Izbor veličine bloka'],['workers','Raspodjela rada po nitima'],['vtune-threading','VTune · vrijeme na barijeri'],['utilization','Vrijeme upita i iskorištenost CPU-a'],['amd','AMD uProf · trajanje sesija']];
@@ -61,9 +80,9 @@ for(const [file,title] of images){
  const h=document.createElement('h3'),link=document.createElement('a'),img=document.createElement('img');
  h.textContent=title;link.href=url;img.alt=title;img.src=url;img.loading='lazy';img.style='width:100%;max-width:960px;margin-bottom:32px';link.append(img);$('gallery').append(h,link);
 }
-['Verzije V0–V6','Niti i blokovi','Procesor i memorija','Prostorni upit','CPU po grupama','Grafikoni','Mikroarhitektura','CPU uživo'].forEach((s,i)=>{
+['Projekat i upit','Performanse','Opterećenje','VTune','Izvještaji'].forEach((s,i)=>{
  const btn=document.createElement('button');btn.textContent=s;nav.append(btn);
- btn.onclick=()=>{location.hash=routes[i];showPage()};
+ btn.onclick=()=>{location.hash=groups[i].hash;showPage()};
 });showPage();
 $('cgroup').innerHTML=opts([1,2,3,4,5,6,7]);$('crep').innerHTML=opts([1,2,3]);
 function showLoad(){
@@ -102,7 +121,6 @@ function filters(){
 filters();
 $('wait').innerHTML=tab(['Niti','Raspored','ACTIVE','PASSIVE','std::thread'],[4,8,16].flatMap(p=>['omp-dynamic','omp-guided'].map(mode=>[p,mode,...['ACTIVE','PASSIVE','default'].map(policy=>f(D.series.find(r=>r.p===p&&r.mode===(policy==='default'?'threads':mode)&&r.policy===policy).query[0]))])));
 $('cpu').innerHTML=tab(['Raspored','Niti','CPU','Barijera (CPU s)','Trajanje (s)'],D.vt.map(r=>[r.mode,r.threads,f(r.utilization_pct,1)+'%',r.barrier_s?f(r.barrier_s,3):'—',f(r.elapsed_s,3)]));
-$('intel').innerHTML=tab(['Mjera','Referenca','Optimizovana'],D.intel.map(([n,x,y])=>[n,f(x,n.includes('%')?1:3),f(y,n.includes('%')?1:3)]));
 $('memory').innerHTML=tab(['Radni skup','1 nit','4 niti','8 niti'],['192 KiB','3 MiB','96 MiB'].map((n,i)=>[n,...D.memory.slice(i*3,i*3+3).map(v=>f(v[2]))]));
 $('team').innerHTML=opts(Object.keys(D.workers));$('team').value='omp-guided / 8 niti / blok 1';
 $('group').innerHTML=opts([1,2,3,4,5,6,7]);
@@ -164,5 +182,5 @@ for(const j of [1,2]){
  $('micrograph').append(head,bar);
 }
 $('micrograph').insertAdjacentHTML('beforeend','<div style="display:flex;gap:16px;flex-wrap:wrap;margin:20px 0">'+categories.map(([label],i)=>'<span><b style="color:'+palette[i]+'">■</b> '+label.replace('P-core ','').replace(' (%)','')+'</span>').join('')+'</div>');
-$('microtable').innerHTML=$('intel').innerHTML;
+$('microtable').innerHTML=tab(['Mjera','Referenca','Optimizovana'],D.intel.map(([n,x,y])=>[n,f(x,n.includes('%')?1:3),f(y,n.includes('%')?1:3)]));
 </script></html>

@@ -1,10 +1,10 @@
 # P07 · Materijal za odbranu
 
-**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html)**　·　[CPU uživo](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#uzivo)　·　[Mikroarhitektura](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#mikroarhitektura)　·　[CPU po grupama](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#cpu)　·　[Prostorni upit](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#upit)　·　[Grafikoni](https://raw.githack.com/amilababic4/batched-spatial-queries/48cb30baf4514f89486a70aba2f470a750b88202/index.html#grafikoni)
+**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html)**　·　[CPU uživo](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#uzivo)　·　[Mikroarhitektura](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#mikroarhitektura)　·　[CPU po grupama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#cpu)　·　[Prostorni upit](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#upit)　·　[Grafikoni](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#grafikoni)
 
-Interaktivne poveznice prikazuju javni HTML iz GitHub grane gh-pages preko raw.githack.com. Pri prvom otvaranju odaberi **Open the page** ako se pojavi obavijest. Za CPU uživo na laptopu za odbranu klikni **Otvori P07 CPU uživo** i potvrdi otvaranje aplikacije. Na ostalim uređajima možeš pregledati snimljene rezultate.
+Interaktivne poveznice prikazuju javni HTML iz GitHub grane gh-pages preko raw.githack.com. Pri prvom otvaranju odaberi **Open the page** ako se pojavi obavijest. Za CPU uživo na Windows računaru pokreni `CPU-UZIVO.cmd` iz lokalne kopije repozitorija uz prethodno izgrađeni program. Na ostalim uređajima možeš pregledati snimljene rezultate.
 
-[Grafikoni na GitHubu](PRIKAZ.md) · [Izvještaj od devet stranica](P07.pdf) · [HTML za preuzimanje](index.html) · [Sažetak](sazetak.csv) · [Sirovi podaci](serija.csv) · [Memorija](triad.csv)
+[Grafikoni na GitHubu](PRIKAZ.md) · [Završni izvještaj](P07-zavrsni-izvjestaj.pdf) · [Uređiva verzija izvještaja](P07-zavrsni-izvjestaj.html) · [Raniji izvještaj](P07.pdf) · [HTML za preuzimanje](index.html) · [Sažetak](sazetak.csv) · [Sirovi podaci](serija.csv) · [Memorija](triad.csv)
 
 Za interaktivni pregled otvori lokalni index.html u pregledniku. Na GitHubu preuzmi HTML preko Download raw file. Sva mjerenja potrebna za interakciju ugrađena su u datoteku. Za lokalne poveznice na PDF i CSV ostavi datoteke u istoj mapi.
 
@@ -14,7 +14,7 @@ Dvoklik na **CPU-UZIVO.cmd** u korijenu projekta ili opcija 10 u tools/VTune.cmd
 
 Žuta linija prikazuje cijeli računar. Zelena prikazuje CPU vrijeme procesa psi_parallel kao udio ukupnog vremena svih logičkih procesora. Windows GetSystemTimes i GetProcessTimes se očitavaju približno svakih 500 ms. Aktivno čekanje, početna priprema i gradnja ulaze u prikaz uživo. Svaka promjena broja niti pokreće novi proces nad istim ulazom. Radi vidljivosti se grupe ponavljaju do isteka 60 sekundi ili završetka procesa. Rezultat može odstupati od Upravitelja zadataka zbog različitog uzorkovanja i načina obračuna.
 
-Za sačuvane rezultate koristi karticu **CPU po grupama** ili opciju 9. [CPU po grupama](cpu.csv) sadrži medijan i raspon tri pokretanja za svaku od 16 konfiguracija. Grupa 0 označava sve grupe zajedno. [Podaci radnika](cpu-raw.csv) sadrže jednu stavku po niti. Procesno i proteklo vrijeme ponavljaju se po radniku pa ih treba uzeti samo jednom po grupi. GetThreadTimes daje vrijeme radnika između prve i zadnje paralelne regije grupe. Kratki intervali imaju ograničenu preciznost. Mjeri se 60 obrada istih 2.000 upita nakon zagrijavanja, uz već izgrađen indeks. To nije mjerenje postotka pojedinačnog pravougaonika. Ovaj dodatni instrumentirani program ne koristi se za izračun ubrzanja.
+Za sačuvane rezultate koristi cjelinu **Opterećenje** ili opciju 9. [CPU po grupama](cpu.csv) sadrži medijan i raspon tri pokretanja za svaku od 16 konfiguracija. Grupa 0 označava sve grupe zajedno. [Podaci radnika](cpu-raw.csv) sadrže jednu stavku po niti. Procesno i proteklo vrijeme ponavljaju se po radniku pa ih treba uzeti samo jednom po grupi. GetThreadTimes daje vrijeme radnika između prve i zadnje paralelne regije grupe. Kratki intervali imaju ograničenu preciznost. Mjeri se 60 obrada istih 2.000 upita nakon zagrijavanja, uz već izgrađen indeks. To nije mjerenje postotka pojedinačnog pravougaonika. Ovaj dodatni instrumentirani program ne koristi se za izračun ubrzanja.
 
 Za reprodukciju odvojene dijagnostike uz LLVM-MinGW na PATH iz korijena projekta koristi sljedeće komande.
 
@@ -28,8 +28,8 @@ Skripta p07_cpu_summary.py obnavlja cpu.csv iz objavljenog cpu-raw.csv. Za live 
 ## Demonstracija od tri minute
 
 1. U korijenu projekta pokreni `.\tools\p07_demo.cmd -Analysis check`. Pokaži provjeru 14.000 upita.
-2. Dvoklikni `tools\VTune.cmd`. Opcija 7 otvara interaktivni pregled. U kartici Prostorni upit povuci pravougaonik i promijeni indeks. Porede se svi ID-jevi sa iscrpnom pretragom. Primjer koristi 220 tačaka u JavaScriptu, sa pojednostavljenim pravilima podjele, bez mjerenja performansi.
-3. Vrati se na Verzije V0–V6. Odaberi V4 i V6, pa promijeni mjeru sa Upiti na Ukupno. Objasni razliku u vremenu gradnje. Zasebna kartica Niti i blokovi koristi [raniju studiju skaliranja](../scaling-2026-12-13-windows/README.md).
+2. Dvoklikni `tools\VTune.cmd`. Opcija 7 otvara interaktivni pregled. U cjelini Projekat i upit povuci pravougaonik i promijeni indeks. Porede se svi ID-jevi sa iscrpnom pretragom. Primjer koristi 220 tačaka u JavaScriptu, sa pojednostavljenim pravilima podjele, bez mjerenja performansi.
+3. Vrati se na poređenje verzija u cjelini Projekat i upit. Odaberi V4 i V6, pa promijeni mjeru sa Upiti na Ukupno. Objasni razliku u vremenu gradnje. Zasebna kartica Niti i blokovi koristi [raniju studiju skaliranja](../scaling-2026-12-13-windows/README.md).
 4. U meniju opcija 1 otvara lokalni profil V5. Za osam niti uporedi static i dynamic u Threading analizi. Opcija 2 pokreće novo mjerenje. [Detalji VTune serije](../scaling-2026-12-13-windows/VTUNE.md).
 5. Opcija 6 otvara snimljene Intel profile iz [sekvencijalne studije](../../3.Profiliranje_i_optimizacija/Sekvencijalna_optimizacija/Izvjestaj_sekvencijalna_optimizacija.md). Izaberi baseline ili optimized. Profili se kopiraju u build/vtune-demo/intel-archive kako bi original ostao sačuvan. Ako se prozor ne otvori, u VTuneu izaberi Open → Result i ispisanu .vtune datoteku. Naglasi da nisu snimljeni na Ryzen laptopu. Opcija 8 otvara novi PDF.
 
@@ -81,3 +81,13 @@ Test tri vektora je samostalan mikrobenchmark. Svaka od devet kombinacija ima za
 ## Izrada dokumenata
 
 `python tools/p07_data.py` ponovo stvara index.html i sazetak.csv iz objavljenih CSV-ova. `python tools/p07_pdf.py` generiše PDF uz ReportLab i Windows fontove Arial. Tekst zaključaka i komentari u oba dokumenta odnose se na objavljenu seriju iz decembra 2026. Za novu seriju treba ponovo provjeriti zaključke.
+
+## Završni prikaz i Intel izvori
+
+Aplikacija grupiše sadržaj u pet cjelina: Projekat i upit, Performanse, Opterećenje, VTune i Izvještaji. Stari URL fragmenti ostaju podržani. Interaktivna simulacija je ilustrativna, dok su rezultati i grafikoni povezani sa sačuvanim mjerenjima. Intel mikroarhitekturni rezultati iz decembra 2026. su uspješno prikupljeni i zasebni su od ranijih sekvencijalnih profila. Novi Hotspots koristi drugi build i softversko uzorkovanje.
+
+[Završni izvještaj PDF](P07-zavrsni-izvjestaj.pdf) · [Uređivi HTML izvještaj](P07-zavrsni-izvjestaj.html) · [Mikroarhitektura CSV](intel-paralelno-mikroarhitektura.csv) · [Hotspots CSV](intel-hotspots-funkcije.csv) · [Dodatni Intel podaci](podaci-intel/README.md).
+
+Predložak `tools/p07_dashboard.html` i generator `tools/p07_data.py` koriste objavljene CSV ulaze; pokreni `python tools/p07_data.py` iz korijena i provjeri da ponovljeno generisanje ne mijenja `docs/odbrana/index.html`. Ne izvršavati generisanje izvještaja kao da ponavlja sama hardverska mjerenja.
+
+Provjera Intel sažetaka prema objavljenim izvorima je `python tools/provjeri_intel_podatke.py`. Za provjeru navigacije, filtera, prostornog upita, grafikona, lokalnih linkova i dva ekrana koristi `node tools/test_dashboard.cjs` uz dostupan paket Playwright i njegov Chromium; na ovom računaru može se umjesto toga zadati `P07_CHROME` s putanjom do Chromea. Opcionalno, `P07_WEB_DIR` usmjerava provjeru na pripremljeni direktorij za objavu putem lokalnog HTTP servera. Provjera web-prikaza ne pokreće Windows CPU alat niti ponavlja VTune mjerenja.

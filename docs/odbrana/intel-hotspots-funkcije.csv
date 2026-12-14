@@ -1,0 +1,6 @@
+funkcija,modul,cpu_self_s,udio_cpu_pct
+p07_obidji_cvorove,psi_parallel.exe,1.014849,25.0
+p07::unutra,psi_parallel.exe,0.794576,19.6
+"std::vector<int,std::allocator<int> >::insert",psi_parallel.exe,0.649561,16.0
+p07_provjeri_tacke_lista,psi_parallel.exe,0.403797,9.9
+"std::vector<int,std::allocator<int> >::push_back",psi_parallel.exe,0.39341,9.7
