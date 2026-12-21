@@ -34,13 +34,13 @@ tr.best{background:#daf5ee;font-weight:700}
 </nav>
 </div></header>
 <main>
-<section id="izvjestaj"><article><div class="reportlinks"><a href="P07-zavrsni-izvjestaj.pdf">Otvori izvještaj (PDF) ↗</a><a href="P07-zavrsni-izvjestaj.html">Pročitaj u pregledniku</a></div><h2>Rezultati na četiri vezane niti</h2>
+<section id="izvjestaj"><article><div class="reportlinks"><a href="P07-zavrsni-izvjestaj.pdf">Otvori izvještaj (PDF) ↗</a><a href="P07-zavrsni-izvjestaj.html">Pročitaj u pregledniku</a></div><p><a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V7.cpp">V7 KD bez baketa</a> · <a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V8.cpp">V8 KD s baketima</a> · <a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V9.cpp">V9 Brute force</a></p><h2>Rezultati na četiri vezane niti</h2>
 <p>Svaki algoritam u svom dugom testu obrađuje isti broj upita na jednoj i četiri niti. Broj upita između algoritama se razlikuje.</p>
 <div style="overflow:auto"><table><thead><tr><th>Pretraga</th><th>Upita</th><th>1 nit</th><th>4 niti</th><th>Ubrzanje</th><th>Efikasnost</th></tr></thead>
 <tbody><tr><td>KD-stablo s baketima</td><td>243 754 000</td><td>330,07 s</td><td>93,33 s</td><td>3,54×</td><td>88,42 %</td></tr>
 <tr><td>Brute force</td><td>2 688 000</td><td>310,13 s</td><td>104,93 s</td><td>2,96×</td><td>73,89 %</td></tr></tbody></table></div>
 <p>Serijska osnovica KD-stabla koristi izvorni redoslijed upita. Bez baketa na četiri niti obrada traje 106,01 s (3,11×). Baketi skraćuju to vrijeme za 11,96 %.</p>
-<h2>Poređenje na istom ulazu</h2><p>Na osam nevezanih niti KD-stablo obrađuje grupu od 14 000 upita za <b>5,20 ms</b>, a brute force za <b>413,21 ms</b>. To su medijani 21 mjerenja na 200 000 tačaka, uz već pripremljene podatke.</p><p><a href="#poredjenje">Uporedi sve konfiguracije →</a></p></article></section>
+<h2>V8 i V9 na istom ulazu</h2><p>Na osam nevezanih niti KD-stablo obrađuje grupu od 14 000 upita za <b>5,20 ms</b>, a brute force za <b>413,21 ms</b>. To su medijani 21 mjerenja na 200 000 tačaka, uz već pripremljene podatke.</p><p><a href="#poredjenje">Uporedi sve konfiguracije →</a></p></article></section>
 <section hidden id="niti"><article>
 <h2 id="caption">Skaliranje po broju niti · Intel Core i5-1145G7</h2>
 <p>200 000 tačaka · 14 000 upita po grupi · 21 mjerenje nakon zagrijavanja. Zelena boja u tabeli označava najkraći medijan odabranog režima.</p>
