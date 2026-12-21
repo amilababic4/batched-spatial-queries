@@ -62,7 +62,12 @@ endif()
 add_executable(psi_parallel src/psi_seq_next.cpp)
 target_include_directories(psi_parallel PRIVATE src)
 target_link_libraries(psi_parallel PRIVATE PSI::PSI Threads::Threads OpenMP::OpenMP_CXX)
-target_compile_options(psi_parallel PRIVATE -O3)
+if(MSVC)
+  target_compile_options(psi_parallel PRIVATE /O2 /arch:AVX2)
+  target_compile_definitions(psi_parallel PRIVATE NOMINMAX)
+else()
+  target_compile_options(psi_parallel PRIVATE -O3 -mavx2)
+endif()
 target_compile_definitions(psi_parallel PRIVATE PARLAY_SEQUENTIAL P07_PARALLEL_BATCH)
 if(WIN32)
   add_executable(psi_cpu_load EXCLUDE_FROM_ALL src/psi_seq_next.cpp)
@@ -127,3 +132,9 @@ add_test(NAME psi_grid_grupisano COMMAND psi_parallel --variant grid-ids --grid-
   --n 12000 --m 73 --groups 3 --w 0.1 --dist clustered --mode omp-dynamic --threads 4)
 add_test(NAME psi_grid_prazno COMMAND psi_parallel --variant grid-ids --grid-size 256
   --n 0 --m 73 --groups 3 --w 0)
+
+foreach(n 1 2 4 8 12 16)
+  add_test(NAME buckets_${n} COMMAND psi_parallel --variant buckets --threads ${n}
+    --n 12000 --m 131 --groups 3 --w 0.1 --dist clustered)
+  set_tests_properties(buckets_${n} PROPERTIES PASS_REGULAR_EXPRESSION "OK:")
+endforeach()
