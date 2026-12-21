@@ -1,6 +1,6 @@
-# P07 · Grupna obrada prostornih upita
+# P07 · Prostorni upiti na Intel Core i5-1145G7
 
-**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#niti)** · [Dugi test i baketi](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#baketi) · [Rad i čekanje](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#rad) · [KD-stablo](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#stablo) · [Izvještaj](docs/odbrana/P07-zavrsni-izvjestaj.pdf)
+**[Intel Core i5-1145G7 · Završni izvještaj (PDF)](docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
 
 Projekat iz predmeta Paralelni računarski sistemi pronalazi identifikatore tačaka unutar grupe pravougaonih upita. Aplikacija prikazuje mjerenja na Intel Core i5-1145G7 i objašnjava kako broj niti, raspored rada i priprema baketa utiču na trajanje obrade.
 
