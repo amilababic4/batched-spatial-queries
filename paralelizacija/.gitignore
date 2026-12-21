@@ -4,3 +4,4 @@
 *.log
 compat/
 long_progress.txt
+brute_progress.txt
