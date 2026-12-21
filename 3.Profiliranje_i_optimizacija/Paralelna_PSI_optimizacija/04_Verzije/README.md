@@ -16,10 +16,22 @@ Verzije nose oznake iz [dnevnika optimizacija](../01_Izvjestaj/PERF_LOG.md). Fol
 
 | Verzija | Izvorni kod | Eksperiment |
 |---|---|---|
-| V7 · KD-stablo bez baketa | [Obrada upita](../../../paralelizacija/core.h) | [long.cmd](../../../paralelizacija/long.cmd) mjeri serijsku obradu i paralelnu obradu na četiri niti. |
-| V8 · KD-stablo s baketima | [Grupisanje upita](../../../paralelizacija/buckets.h) | Isti test uključuje trošak pripreme baketa. [pin16.cmd](../../../paralelizacija/pin16.cmd) ispituje vezivanje niti. |
-| V9 · Paralelni brute force | [OpenMP i AVX2](../../../paralelizacija/brute_force.h) | [brute.cmd](../../../paralelizacija/brute.cmd) pokreće pretragu i provjeru rezultata. |
+| [V7.cpp](V7.cpp) · KD-stablo bez baketa | [Obrada upita](../../../paralelizacija/core.h) | [long.cmd](../../../paralelizacija/long.cmd) mjeri serijsku obradu i paralelnu obradu na četiri niti. |
+| [V8.cpp](V8.cpp) · KD-stablo s baketima | [Grupisanje upita](../../../paralelizacija/buckets.h) | Isti test uključuje trošak pripreme baketa. [pin16.cmd](../../../paralelizacija/pin16.cmd) ispituje vezivanje niti. |
+| [V9.cpp](V9.cpp) · Paralelni brute force | [OpenMP i AVX2](../../../paralelizacija/brute_force.h) | [brute.cmd](../../../paralelizacija/brute.cmd) pokreće pretragu i provjeru rezultata. |
 
-V7 i V8 su dvije konfiguracije [istog programa](../../../paralelizacija/long.cpp). Za procjenu koristi od baketa uporedi njihova ukupna vremena na četiri niti. [Paralelna gradnja stabla](../../../paralelizacija/tree64.cmd) mjeri se zasebno.
+V7 i V8 izdvojene su iz dvije konfiguracije [istog programa](../../../paralelizacija/long.cpp). Za procjenu koristi od baketa uporedi njihova ukupna vremena na četiri niti. [Paralelna gradnja stabla](../../../paralelizacija/tree64.cmd) mjeri se zasebno.
 
 V9 je nezavisan algoritam. Ubrzanje svakog algoritma računa se prema njegovom vremenu na jednoj niti. Za međusobno poređenje koristi [vremena na istom ulazu](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje).
+
+## Samostalno prevođenje
+
+Svaki .cpp sadrži kompletan programski kod varijante, uključujući projektna zaglavlja i provjeru rezultata. Potrebni su MSVC 2022 Community, Python 3 i PSI s podmodulima u reference/psi. V9 koristi PSI samo za provjeru. Iz ovog direktorija pokreni odabrani par naredbi.
+
+~~~bat
+build.cmd V7 && V7.exe 330
+build.cmd V8 && V8.exe 330
+build.cmd V9 && V9.exe 310
+~~~
+
+Za direktno poređenje V7 i V8 koristi long.cmd jer oba načina obrade tada imaju isti broj grupa. Objavljena mjerenja potiču iz zajedničkog testa.
