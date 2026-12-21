@@ -23,27 +23,27 @@ tr.best{background:#daf5ee;font-weight:700}
 .track{background:#edf2f4;height:18px;border-radius:4px;overflow:hidden}
 .track div{height:100%;background:#08776d}
 @media(max-width:740px){svg{min-width:665px}td,th{font-size:14px;white-space:nowrap;padding:9px}nav a{font-size:14px}h2{font-size:22px}}
-</style>
+[hidden]{display:none!important}.meter{grid-template-columns:56px minmax(0,1fr) 115px} nav a{padding:8px 11px}</style>
 <header><div class="wrap">
 <small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small>
 <h1>P07 · Grupna obrada prostornih upita</h1>
 <div>Intel Core i5-1145G7　·　4 jezgre　·　8 logičkih procesora　·　Windows</div>
 <nav aria-label="Rezultati">
-<a href="#niti">Skaliranje</a><a href="#baketi">Dugi test i baketi</a><a href="#rad">Rad i čekanje</a>
+<a href="#niti">KD-stablo</a><a href="#brute">Brute force</a><a href="#poredjenje">Poređenje</a><a href="#baketi">KD · baketi</a><a href="#rad">KD · rad i čekanje</a>
 <a href="#stablo">Gradnja stabla</a><a href="#upit">Prostorni upit</a>
 </nav>
 </div></header>
 <main>
 <section id="niti"><article>
-<h2>Skaliranje po broju niti · Intel Core i5-1145G7</h2>
+<h2 id="caption">Skaliranje po broju niti · Intel Core i5-1145G7</h2>
 <p>200 000 tačaka · 14 000 upita po grupi · 21 mjerenje nakon zagrijavanja. Zelena boja u tabeli označava najkraći medijan odabranog režima.</p>
 <div class="filters">
-<label>Indeks<span>PSI · list 64</span></label>
+<label>Pretraga<span id="algorithm">PSI · list 64</span></label>
 <label>Raspodjela<span>clustered</span></label>
 <label>Sjeme<span>42</span></label>
-<label>Raspored<span>omp-dynamic</span></label>
-<label>Blok<span>64</span></label>
-<label>Serija<select id="series"><option>21.12. · provjera</option><option>20.12. · početna</option></select></label><label>Vezivanje niti<select id="pin"><option>Bez vezivanja</option><option selected>S vezivanjem</option></select></label>
+<label>Raspored<span id="schedule">omp-dynamic</span></label>
+<label id="chunk">Blok<span>64</span></label>
+<label id="seriesLabel">Serija<select id="series"><option>21.12. · provjera</option><option>20.12. · početna</option></select></label><label>Vezivanje niti<select id="pin"><option>Bez vezivanja</option><option selected>S vezivanjem</option></select></label>
 </div>
 <div style="overflow:auto"><table><thead><tr><th>Niti</th><th>Medijan (ms)</th><th>Q1</th><th>Q3</th><th>Ubrzanje</th><th>Efikasnost</th><th>Upita/s</th></tr></thead><tbody id="results"></tbody></table></div>
 <p class="callout" id="finding" aria-live="polite"></p>
@@ -53,8 +53,17 @@ tr.best{background:#daf5ee;font-weight:700}
 <div class="filters"><label>Prikaži<select id="metric"><option>Ubrzanje</option><option>Efikasnost</option><option>Medijan vremena</option><option>Upita u sekundi</option></select></label></div>
 <div id="bars"></div>
 <p>Četiri fizičke jezgre mogu obrađivati osam hardverskih niti. Kada pokrenemo 12 ili 16 softverskih niti, više njih dijeli isti logički procesor. Kod vezivanja prvo popunjavamo fizičke jezgre, zatim preostale logičke procesore i potom ponavljamo redoslijed.</p>
-<h3>Šta je uključeno u mjerenje?</h3><p>Na izgrađenom indeksu mjerimo pripremu baketa, pretragu i upis ID-jeva uz ponovnu upotrebu memorije. Sjeme tačaka je 42, a za upite koristimo sjemena 66000–66020. Za svaku grupu mijenja se redoslijed konfiguracija. Dugi test ima drugačiju osnovicu i uključuje gradnju.</p>
-</article></section>
+<h3>Šta je uključeno u mjerenje?</h3><p id="kdMethod">Na izgrađenom indeksu mjerimo pripremu baketa, pretragu i upis ID-jeva uz ponovnu upotrebu memorije. Sjeme tačaka je 42, a za upite koristimo sjemena 66000–66020. Za svaku grupu mijenja se redoslijed konfiguracija. Dugi test ima drugačiju osnovicu i uključuje gradnju.</p>
+<p id="bfMethod" hidden>Pretraga koristi iste upite kao KD-stablo iz serije 21.12. Za svaku grupu prolazimo kroz svih 200 000 tačaka po upitu i zapisujemo ID-jeve. Vezivanje je uključeno u vrijeme kada je odabrano. Priprema koordinata i provjera rezultata su izostavljene. Ubrzanje se računa prema jednoj niti sa istim AVX2 kodom. Širok raspon Q1–Q3 pokazuje veliko kolebanje vremena. Male razlike među konfiguracijama nisu pouzdan dokaz prednosti.</p>
+</article><div hidden id="bfDetails"><article><h2>Brute force · dugi test</h2>
+<p class="callout">Četiri vezane niti obradile su 2 688 000 upita za 104,93 s. Jedna nit je za isti posao trebala 310,13 s. Ubrzanje iznosi 2,96× uz efikasnost 73,89 %.</p>
+<p>Jedna grupa sadrži 14 000 pravougaonika nad 200 000 tačaka. Svaki upit pregleda sve tačke, čak i kada je rezultat prazan. Za jednu grupu izvršeno je 2,8 milijardi provjera pripadnosti.</p><div style="overflow:auto"><table><thead><tr><th>Niti</th><th>Grupa</th><th>Ukupno (s)</th><th>Ubrzanje</th><th>Efikasnost</th><th>Upita/s</th></tr></thead><tbody><tr><td>1</td><td>192</td><td>310,13</td><td>1,00×</td><td>100,00 %</td><td>8 667</td></tr><tr><td>4</td><td>192</td><td>104,93</td><td>2,96×</td><td>73,89 %</td><td>25 617</td></tr></tbody></table></div><h3>Kako je podijeljen posao?</h3>
+<p>Koordinate x i y smještene su u odvojene nizove. AVX2 poredi četiri tačke odjednom. OpenMP statički dijeli upite između niti i svaka upisuje rezultate u svoje redove. Redoslijed ID-jeva odgovara ulaznom redoslijedu. I jedna i četiri niti koriste istu vektorizovanu pretragu.</p>
+<p>Obrada je ponovljena za 192 grupa iz ciklusa od 64 skupa upita sa sjemenima 88000–88063. Uključena je jednokratna priprema koordinata (1,14 ms). Generisanje podataka, gradnja referentnog stabla i provjera svih ID-jeva za 64 različita skupa izvršeni su izvan mjerenja.</p>
+<h3>Da li su potrebni baketi?</h3><p>Promjena redoslijeda upita ne smanjuje broj provjera u potpunoj pretrazi. Grupisanje koje izostavlja dio tačaka uvelo bi prostorni indeks. Zato je ovdje mjeren čisti brute force bez baketa. Uticaj samog preslagivanja na vrijeme nije mjeren.</p>
+<p>Dugi testovi dva algoritma imaju različit broj grupa zbog uslova trajanja. Za poređenje algoritama koristimo medijane grupa iste veličine.</p></article><article><h2>Brute force · rad i čekanje</h2><p>Svaka nit dobija 3 500 upita po grupi. Zelena označava vrijeme obrade i upisa, a narandžasta vrijeme na završnoj barijeri. Svaka traka predstavlja ukupno vrijeme prikazane niti u te dvije faze.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 211" role="img" aria-label="Rad i čekanje četiri niti za brute force" style="font:16px Arial;fill:#163849;width:100%;height:auto"><rect width="860" height="211" fill="#f3f8f9"/><text x="18" y="31">Nit</text><text x="95" y="31">Rad i čekanje · 100 %</text><text x="498" y="31">Rad (s)</text><text x="600" y="31">Čekanje (s)</text><text x="734" y="31">Čekanje (%)</text><text x="24" y="65">0</text><rect x="95" y="50" height="19" width="368.8575226792267" fill="#07746b"/><rect x="463.8575226792267" y="50" height="19" width="1.142477320773318" fill="#ef952f"/><text x="498" y="65">104,57</text><text x="600" y="65">0,32</text><text x="734" y="65">0,31 %</text><text x="24" y="104">1</text><rect x="95" y="89" height="19" width="358.58319106906515" fill="#07746b"/><rect x="453.58319106906515" y="89" height="19" width="11.41680893093488" fill="#ef952f"/><text x="498" y="104">101,66</text><text x="600" y="104">3,24</text><text x="734" y="104">3,09 %</text><text x="24" y="143">2</text><rect x="95" y="128" height="19" width="353.2351072446002" fill="#07746b"/><rect x="448.2351072446002" y="128" height="19" width="16.764892755399753" fill="#ef952f"/><text x="498" y="143">100,14</text><text x="600" y="143">4,75</text><text x="734" y="143">4,53 %</text><text x="24" y="182">3</text><rect x="95" y="167" height="19" width="353.5217158185647" fill="#07746b"/><rect x="448.5217158185647" y="167" height="19" width="16.478284181435292" fill="#ef952f"/><text x="498" y="182">100,23</text><text x="600" y="182">4,67</text><text x="734" y="182">4,45 %</text></svg><p>Ukupno čekanje iznosi 12,99 nit-sekundi. Niti rade istovremeno pa se njihova vremena ne sabiraju za računanje ubrzanja. U radu su i zastoji pri čitanju memorije. Ovo je mjerenje trajanja faza, a ne direktno očitanje zauzetosti procesora.</p>
+<p>Jednak broj upita ne znači jednako trajanje. Broj pronađenih ID-jeva i količina upisa razlikuju se po upitu. Niti dijele memorijsku propusnost i procesorske resurse.</p></article></div></section>
+<section id="poredjenje" hidden><article><h2>KD-stablo i brute force · ista grupa upita</h2><p>Medijani u milisekundama za 14 000 upita. Na osam nevezanih niti brute force traje 413,21 ms, a KD-stablo 5,20 ms. Ubrzanje na osam vezanih niti (4,01×) računa se prema sporijoj osnovici od 1 774,29 ms. Omjer T(brute force) / T(KD) pokazuje koliko je puta pretraga KD-stablom bila brža pri istom broju niti. Ubrzanje po nitima računa se zasebno za svaki algoritam.</p><h3>Bez vezivanja</h3><div style="overflow:auto"><table><thead><tr><th>Niti</th><th>KD (ms)</th><th>Brute force (ms)</th><th>Omjer</th></tr></thead><tbody><tr><td>1</td><td>18,56</td><td>1605,54</td><td>86,51×</td></tr><tr><td>2</td><td>9,88</td><td>952,59</td><td>96,42×</td></tr><tr><td>4</td><td>5,87</td><td>607,37</td><td>103,47×</td></tr><tr><td>8</td><td>5,20</td><td>413,21</td><td>79,46×</td></tr><tr><td>12</td><td>5,01</td><td>450,57</td><td>89,93×</td></tr><tr><td>16</td><td>5,06</td><td>442,40</td><td>87,43×</td></tr></tbody></table></div><h3>S vezivanjem</h3><div style="overflow:auto"><table><thead><tr><th>Niti</th><th>KD (ms)</th><th>Brute force (ms)</th><th>Omjer</th></tr></thead><tbody><tr><td>1</td><td>18,74</td><td>1774,29</td><td>94,68×</td></tr><tr><td>2</td><td>9,66</td><td>909,62</td><td>94,16×</td></tr><tr><td>4</td><td>5,58</td><td>505,26</td><td>90,55×</td></tr><tr><td>8</td><td>4,86</td><td>442,88</td><td>91,13×</td></tr><tr><td>12</td><td>4,94</td><td>475,05</td><td>96,16×</td></tr><tr><td>16</td><td>5,28</td><td>465,94</td><td>88,25×</td></tr></tbody></table></div><p>Oba testa koriste iste tačke i pravougaonike, uz odvojena pokretanja. KD-stablo iz serije 21.12. koristi pripremu baketa na već izgrađenom indeksu. Brute force počinje s pripremljenim nizovima koordinata. Jednokratni troškovi nisu uključeni. Za mali broj upita isplativost gradnje stabla treba mjeriti zasebno.</p></article></section>
 <section id="baketi" hidden><article><h2>Dugi test · 243 754 000 upita</h2><p><b>Serijski prolaz trajao je 330,07 s (5 min 30 s). Na četiri vezane niti isti posao je trajao 106,01 s bez baketa i 93,33 s uz bakete.</b></p>
 <p>Intel Core i5-1145G7 · Windows · 4 fizičke jezgre i 8 logičkih procesora. PSI KD-stablo s listovima kapaciteta 64 indeksira 200 000 grupisanih tačaka (sjeme 42).</p>
 <div style="overflow:auto"><table><tr><th>Obrada</th><th>Priprema (s)</th><th>Ukupno (s)</th><th>Ubrzanje</th><th>Efikasnost</th></tr><tr><td>1 · direktno</td><td>6,00</td><td>330,07</td><td>1,00×</td><td>100,00 %</td></tr><tr><td>4 · direktno</td><td>2,85</td><td>106,01</td><td>3,11×</td><td>77,84 %</td></tr><tr><td>4 · baketi</td><td>3,21</td><td>93,33</td><td>3,54×</td><td>88,42 %</td></tr></table></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 156" role="img" aria-label="Ukupno vrijeme · kraće je bolje" style="font:16px Arial;fill:#163849;width:100%;height:auto"><title>Ukupno vrijeme · kraće je bolje</title><rect width="100%" height="100%" fill="#f3f8f9"/><text x="14" y="27">Ukupno vrijeme · kraće je bolje</text><text x="14" y="61">1 · direktno</text><rect x="151" y="47" width="337.0" height="18" fill="#07746b"/><rect x="488.0" y="47" width="0.0" height="18" fill="#dbe6ea"/><text x="502" y="61">330,07 s</text><text x="14" y="95">4 · direktno</text><rect x="151" y="81" width="108.23230613518592" height="18" fill="#07746b"/><rect x="259.2323061351859" y="81" width="228.76769386481408" height="18" fill="#dbe6ea"/><text x="502" y="95">106,01 s</text><text x="14" y="129">4 · baketi</text><rect x="151" y="115" width="95.28631212109114" height="18" fill="#07746b"/><rect x="246.28631212109116" y="115" width="241.71368787890887" height="18" fill="#dbe6ea"/><text x="502" y="129">93,33 s</text></svg>
@@ -72,10 +81,18 @@ const measurements = [[1, 18.56, 17.54, 21.19, 1.0, 100.0, 754359.0], [2, 9.88, 
 const decimal = value => value.toFixed(2).replace('.', ',');
 const count = value => value.toLocaleString('fr-FR');
 const formats = [value => decimal(value)+'×', value => decimal(value)+' %', value => decimal(value)+' ms', count];
+const bruteRows = [[1, 1605.54, 1528.9, 4508.91, 1.0, 100.0, 8720], [2, 952.59, 908.06, 2845.97, 1.69, 84.27, 14697], [4, 607.37, 559.54, 1709.42, 2.64, 66.09, 23050], [8, 413.21, 388.27, 988.51, 3.89, 48.57, 33881], [12, 450.57, 416.27, 1021.4, 3.56, 29.69, 31072], [16, 442.4, 401.67, 1004.07, 3.63, 22.68, 31645], [1, 1774.29, 1656.42, 4577.95, 1.0, 100.0, 7890], [2, 909.62, 856.14, 2501.3, 1.95, 97.53, 15391], [4, 505.26, 486.07, 1340.01, 3.51, 87.79, 27708], [8, 442.88, 420.27, 1065.84, 4.01, 50.08, 31611], [12, 475.05, 460.74, 1183.13, 3.73, 31.12, 29470], [16, 465.94, 412.6, 1050.06, 3.81, 23.8, 30047]];
+const findings = ["Najkraći medijan u ovom režimu je 413,21 ms pri 8 niti. Ubrzanje je 3,89×, a efikasnost 48,57 %.", "Najkraći medijan u ovom režimu je 442,88 ms pri 8 niti. Ubrzanje je 4,01×, a efikasnost 50,08 %."];
 function render() {
+    const brute = location.hash === '#brute';
+    $('caption').textContent = 'Skaliranje po broju niti · ' + (brute ? 'Brute force' : 'KD-stablo');
+    $('algorithm').textContent = brute ? 'Brute force · AVX2' : 'PSI · list 64';
+    $('schedule').textContent = brute ? 'omp-static' : 'omp-dynamic';
+    for (const id of ['chunk','seriesLabel','kdMethod']) $(id).hidden = brute;
+    $('bfMethod').hidden = $('bfDetails').hidden = !brute;
     const pinned = $('pin').selectedIndex;
     const offset = $('series').selectedIndex*12+pinned*6;
-    const rows = measurements.slice(offset,offset+6);
+    const rows = brute ? bruteRows.slice(pinned*6,pinned*6+6) : measurements.slice(offset,offset+6);
     const fastest = Math.min(...rows.map(row => row[1]));
     $('results').innerHTML = rows.map(([n,ms,q1,q3,s,e,rate]) => {
         const cells = [n,decimal(ms),decimal(q1),decimal(q3),formats[0](s),formats[1](e),count(rate)];
@@ -89,26 +106,28 @@ function render() {
           ? 'Osam vezanih niti daje 4,86 ms i 3,86×. Na četiri niti efikasnost je 84,01 %. Na 12 niti vrijeme raste za 0,08 ms, a rasponi kvartila se preklapaju.'
           : 'Najkraći medijan je 5,01 ms na 12 niti uz 3,70×. Na 16 niti je 5,06 ms. Razlika je mala u odnosu na rasipanje mjerenja.';
     }
+    if (brute) $('finding').textContent = findings[pinned];
     const metric = $('metric').selectedIndex;
     const col = [4,5,1,6][metric];
-    const max = [4,100,20,3200000][metric];
+    const values = brute ? bruteRows : measurements;
+    const max = Math.max(metric === 1 ? 100 : 0, ...values.map(row => row[col]));
     $('bars').innerHTML = rows.map(row => {
         const value = row[col];
         return '<div class="meter"><span>'+row[0]+(row[0]===1?' nit':' niti')+'</span><div class="track"><div style="width:'+100*value/max+'%"></div></div><b>'+formats[metric](value)+'</b></div>';
     }).join('');
 }
 function navigate() {
-    const aliases = {psi:'baketi',cpu:'rad',uzivo:'rad',verzije:'upit',grafikoni:'niti'};
+    render();
+    const aliases = {brute:'niti',psi:'baketi',cpu:'rad',uzivo:'rad',verzije:'upit',grafikoni:'niti'};
     const hash = location.hash.slice(1);
     const target = aliases[hash] || hash;
     const page = Array.from(document.querySelectorAll('section')).find(item=>item.id===target) || $('niti');
     document.querySelectorAll('section').forEach(section=>section.hidden=section!==page);
-    document.querySelectorAll('nav a').forEach(link=>link.toggleAttribute('aria-current',link.hash==='#'+page.id));
+    document.querySelectorAll('nav a').forEach(link=>link.toggleAttribute('aria-current',link.hash===(hash==='brute'?'#brute':'#'+page.id)));
     window.scrollTo(0,0);
 }
 $('series').onchange = $('pin').onchange = $('metric').onchange = render;
 window.addEventListener('hashchange',navigate);
-render();
 navigate();
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),W=900,H=495;
 let start=null,q=[.19,.24,.68,.71];
