@@ -1,3 +1,5 @@
+**[Glavni izvještaj · Intel Core i5-1145G7](../P07-zavrsni-izvjestaj.pdf)**
+
 # Intel mjerenja za završnu analizu
 
 Ovaj folder sadrži dostupne izvorne izvoze. Nisu svi podaci prikupljeni istim buildom ili protokolom.
@@ -9,4 +11,4 @@ Ovaj folder sadrži dostupne izvorne izvoze. Nisu svi podaci prikupljeni istim b
 - Datoteke `../intel-vtune-summary-{1,2,4,8}.tsv` su zasebni hardverski Microarchitecture Exploration profili GCC/libgomp builda. Putanja korisnika i ime računara uklonjeni su iz objavljenih kopija; originali ostaju lokalno. Mjerne vrijednosti nisu izmijenjene.
 - `../intel-paralelno-opterecenje.csv`: GCC, jedno pokretanje po konfiguraciji, 100 prolaza; decimalne vrijednosti koriste zarez unutar citiranih CSV polja.
 
-Podaci se odnose na Intel i7-1355U; Ryzen mjerenja su odvojena pod `docs/scaling-2026-12-13-windows`. Sažeci nisu kompletni VTune profili i ne mogu se otvoriti kao `.vtune` rezultat. Potpuni profili, PDB, izvršna datoteka, pokušaji profiliranja i skripte ostaju na izvornom računaru u `STELEKS/prs_analiza`.
+Podaci se odnose na Intel i7-1355U. Sažeci nisu kompletni VTune profili i ne mogu se otvoriti kao `.vtune` rezultat. Potpuni profili, PDB, izvršna datoteka, pokušaji profiliranja i skripte ostaju na izvornom računaru u `STELEKS/prs_analiza`.
