@@ -6,6 +6,28 @@ Projekat iz predmeta Paralelni računarski sistemi pronalazi identifikatore tač
 
 ## Paralelizacija
 
+[Skaliranje KD-stabla](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#niti) · [Brute force, dugi test i rad po niti](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#brute) · [Poređenje na istom ulazu](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
+
+### Brute force
+
+[brute_parallel](src/brute_parallel.cpp) dijeli pravougaone upite između niti. [AVX2 pretraga](paralelizacija/brute_force.h) ispituje sve tačke, uključuje rubove i vraća ID-jeve u izvornom redoslijedu. Statički raspored daje svakoj niti približno isti broj provjera. Serijski programi ostaju dostupni za provjeru.
+
+Na Windowsu s Visual Studio 2022 Community i AVX2
+
+```powershell
+.\paralelizacija\build_brute.cmd
+.\paralelizacija\brute_parallel.exe --n 12003 --m 131 --groups 3 --dist clustered --seed 42 --w 0.1 --threads 4 --thread-stats
+```
+
+Na Linuxu ili u WSL-u nakon konfiguracije projekta
+
+```sh
+cmake --build build --target brute_parallel -j 4
+ctest --test-dir build -R '^brute_' --output-on-failure
+```
+
+### KD-stablo
+
 Glavni program [psi_parallel](src/psi_seq_next.cpp) podrazumijevano koristi [bakete](paralelizacija/buckets.h) i [AVX2 pretragu](paralelizacija/psi_aligned.h). Za ostale rasporede ostaju dostupne uporedne izvedbe. Za provjeru rezultata koristi se brute-force.
 
 Za pripremu projekta pokreni `git submodule update --init --recursive`. Na Windowsu s Visual Studio 2022 Community, C++ alatima, Pythonom 3 i AVX2 pokreni iz korijena projekta
