@@ -1,5 +1,5 @@
 <!doctype html><html lang="bs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>P07 · Prostorni upiti</title>
+<title>P07 · Intel Core i5-1145G7 · Izvještaj</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#142d40;font:16px/1.5 "Segoe UI",sans-serif}header{background:#102d41;color:white}main,.wrap{max-width:1130px;margin:auto;padding:26px 4%}header small{color:#81e1cc;letter-spacing:2px}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:6px 0 18px}h2{font-size:23px;margin:0 0 10px}h3{margin:0 0 12px}nav,.controls,.grid{display:flex;flex-wrap:wrap;gap:10px}nav button{color:#cde1e9;background:#21465b}button,select{font:inherit;font-weight:600;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button.active,button:hover{background:#8be5d1;color:#102d41}select,button{background:#e5eef1;color:#153c50}label{display:grid;font-size:14px;gap:5px}article{background:white;border:1px solid #dbe5e7;border-radius:12px;padding:22px;margin-bottom:16px;overflow:auto}.grid>article{flex:1 1 340px}p{margin:9px 0 16px;color:#425d6e}strong{color:#007669}.big{font-size:32px;font-weight:700;letter-spacing:-1px}.row{display:grid;grid-template-columns:155px 1fr 94px;align-items:center;gap:10px;margin:11px 0;font-size:14px}i{display:block;height:18px;border-radius:3px;background:#157c80}.row span:last-child{text-align:right}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:9px;border-bottom:1px solid #e3ebee}th{background:#edf4f5}td:first-child,th:first-child{text-align:left}td,.row,.big{font-variant-numeric:tabular-nums}a{color:#006e69}canvas{width:100%;max-width:760px;background:#102d41;border-radius:8px;touch-action:none;cursor:crosshair}footer{font-size:14px;color:#506675;padding:10px 0}#result{overflow-wrap:anywhere}.hint{border-left:4px solid #d89539;padding:10px 14px;background:#fff7e7}section[hidden]{display:none}@media(max-width:600px){article{padding:14px}.row{grid-template-columns:106px 1fr 72px;font-size:12px}.wrap,main{padding:16px}button,select{font-size:14px}table{white-space:normal;font-size:11px;table-layout:fixed}td,th{padding:7px 3px;overflow-wrap:anywhere}article{overflow-x:auto}}
  .psi svg{display:block;margin:16px 0}.psi article{overflow:auto}.psi [hidden]{display:none}@media(max-width:750px){.psi svg{min-width:680px}}
@@ -23,18 +23,25 @@ tr.best{background:#daf5ee;font-weight:700}
 .track{background:#edf2f4;height:18px;border-radius:4px;overflow:hidden}
 .track div{height:100%;background:#08776d}
 @media(max-width:740px){svg{min-width:665px}td,th{font-size:14px;white-space:nowrap;padding:9px}nav a{font-size:14px}h2{font-size:22px}}
-[hidden]{display:none!important}.meter{grid-template-columns:56px minmax(0,1fr) 115px} nav a{padding:8px 11px}</style>
+[hidden]{display:none!important}.meter{grid-template-columns:56px minmax(0,1fr) 115px} nav a{padding:8px 11px}.reportlinks{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px;font-weight:600}.reportlinks a:first-child{background:#07685f;color:white;padding:12px 19px;border-radius:7px;text-decoration:none}nav a:first-child{font-weight:700}</style>
 <header><div class="wrap">
 <small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small>
-<h1>P07 · Grupna obrada prostornih upita</h1>
-<div>Intel Core i5-1145G7　·　4 jezgre　·　8 logičkih procesora　·　Windows</div>
-<nav aria-label="Rezultati">
+<h1>Izvještaj · Intel Core i5-1145G7</h1>
+<div>P07 · Prostorni upiti　·　4 jezgre　·　8 logičkih procesora　·　Windows</div>
+<nav aria-label="Rezultati"><a href="#izvjestaj">Intel · izvještaj</a>
 <a href="#niti">KD-stablo</a><a href="#brute">Brute force</a><a href="#poredjenje">Poređenje</a><a href="#baketi">KD · baketi</a><a href="#rad">KD · rad i čekanje</a>
 <a href="#stablo">Gradnja stabla</a><a href="#upit">Prostorni upit</a>
 </nav>
 </div></header>
 <main>
-<section id="niti"><article>
+<section id="izvjestaj"><article><div class="reportlinks"><a href="P07-zavrsni-izvjestaj.pdf">Otvori izvještaj (PDF) ↗</a><a href="P07-zavrsni-izvjestaj.html">Pročitaj u pregledniku</a></div><h2>Rezultati na četiri vezane niti</h2>
+<p>Svaki algoritam u svom dugom testu obrađuje isti broj upita na jednoj i četiri niti. Broj upita između algoritama se razlikuje.</p>
+<div style="overflow:auto"><table><thead><tr><th>Pretraga</th><th>Upita</th><th>1 nit</th><th>4 niti</th><th>Ubrzanje</th><th>Efikasnost</th></tr></thead>
+<tbody><tr><td>KD-stablo s baketima</td><td>243 754 000</td><td>330,07 s</td><td>93,33 s</td><td>3,54×</td><td>88,42 %</td></tr>
+<tr><td>Brute force</td><td>2 688 000</td><td>310,13 s</td><td>104,93 s</td><td>2,96×</td><td>73,89 %</td></tr></tbody></table></div>
+<p>Serijska osnovica KD-stabla koristi izvorni redoslijed upita. Bez baketa na četiri niti obrada traje 106,01 s (3,11×). Baketi skraćuju to vrijeme za 11,96 %.</p>
+<h2>Poređenje na istom ulazu</h2><p>Na osam nevezanih niti KD-stablo obrađuje grupu od 14 000 upita za <b>5,20 ms</b>, a brute force za <b>413,21 ms</b>. To su medijani 21 mjerenja na 200 000 tačaka, uz već pripremljene podatke.</p><p><a href="#poredjenje">Uporedi sve konfiguracije →</a></p></article></section>
+<section hidden id="niti"><article>
 <h2 id="caption">Skaliranje po broju niti · Intel Core i5-1145G7</h2>
 <p>200 000 tačaka · 14 000 upita po grupi · 21 mjerenje nakon zagrijavanja. Zelena boja u tabeli označava najkraći medijan odabranog režima.</p>
 <div class="filters">
@@ -118,10 +125,10 @@ function render() {
 }
 function navigate() {
     render();
-    const aliases = {brute:'niti',psi:'baketi',cpu:'rad',uzivo:'rad',verzije:'upit',grafikoni:'niti'};
+    const aliases = {brute:'niti',psi:'baketi',cpu:'rad',uzivo:'rad',verzije:'upit',grafikoni:'izvjestaj'};
     const hash = location.hash.slice(1);
     const target = aliases[hash] || hash;
-    const page = Array.from(document.querySelectorAll('section')).find(item=>item.id===target) || $('niti');
+    const page = Array.from(document.querySelectorAll('section')).find(item=>item.id===target) || $('izvjestaj');
     document.querySelectorAll('section').forEach(section=>section.hidden=section!==page);
     document.querySelectorAll('nav a').forEach(link=>link.toggleAttribute('aria-current',link.hash===(hash==='brute'?'#brute':'#'+page.id)));
     window.scrollTo(0,0);
