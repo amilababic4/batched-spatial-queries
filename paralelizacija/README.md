@@ -1,5 +1,7 @@
 # Paralelna obrada prostornih upita
 
+**[Intel Core i5-1145G7 · Završni izvještaj (PDF)](../docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
+
 ## KD-stablo
 
 `build.cmd` gradi psi_parallel za Windows x64. Glavna putanja koristi KD-stablo sa 64 tačke po listu, prefiksne zbirove, 3 razreda procijenjenog broja pogodaka, mrežu 8 × 8, četiri dijela pripreme i OpenMP dynamic s blokovima od 64 upita. Parametar `--threads` bira broj niti. Opcija `--thread-stats` ispisuje rad i čekanje u sekundama po niti. Program dodatno prenosi rezultate u redove radi provjere i kontrolnog zbira.
