@@ -307,7 +307,6 @@ M('U zasebnom eksperimentu V1-V4 su provjereni puni nizovi ID-jeva uključujući
 M('Nakon izmjena su uspješno kompajlirani i već postojeći ciljevi `psi_omp` i `psi_parlay`, koji dijele istu izvornu datoteku. To je regresijska provjera kompilacije, a ne nova paralelizacija niti mjerenje njihovih performansi.\n')
 M('## 4. Poređenje stvarnog PSI programa\n')
 M('Obje verzije izgrađene su u istom WSL Release okruženju s G++ 14 i istim ulazima/seed 42. Za svaki scenario pokrenuto je pet nezavisnih procesa po verziji, naizmjeničnim redoslijedom. Svaki proces prijavio je medijan sedam mjerenja nakon zagrijavanja. Tabela prikazuje medijan pet tih vrijednosti; opseg je najmanji i najveći od pet zaokruženih procesnih medijana, ne interval pouzdanosti. U pripremu i cijelo trajanje procesa ovdje se ne ulazi. [1]\n')
-M('Mjerenja iz ranije projektne dokumentacije rađena na AMD Ryzen 5 7530U ne porede se direktno s ovdje prikazanim mjerenjima na Intel računaru: različiti procesor i okruženje mijenjaju rezultate.\n')
 M('| Raspodjela / w | N / M | Referenca upiti ms (raspon) | Opt. upiti ms (raspon) | Ubrzanje |')
 M('| --- | --- | ---: | ---: | ---: |')
 for d in data:
