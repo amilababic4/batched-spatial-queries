@@ -1,0 +1,6 @@
+*.csv
+*.exe
+*.obj
+*.log
+compat/
+long_progress.txt
