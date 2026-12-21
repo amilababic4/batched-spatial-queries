@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('check','hotspots','threading','uarch-exploration','memory-access','amd','cpi','assess','status','saved')]
+    [ValidateSet('check','hotspots','threading','uarch-exploration','memory-access','saved')]
     [string]$Analysis = 'check',
     [ValidateSet(2,4,8,16)][int]$Threads = 4,
     [ValidateSet('omp-dynamic','omp-guided')][string]$Mode = 'omp-dynamic',
@@ -23,41 +23,8 @@ if ($Analysis -eq 'check') {
 $app += @('--no-check','--profile-repeats',30)
 $path = "build/demo/$Analysis-$Mode-$Threads-$(Get-Date -Format yyyyMMdd-HHmmssfff)"
 New-Item -ItemType Directory -Force build/demo | Out-Null
-$amd = "$env:ProgramFiles\AMD\AMDuProf\bin\AMDuProfCLI.exe"
 if ($Analysis -eq 'saved') {
-    Import-Csv docs/scaling-2026-12-13-windows/amd.csv | Format-Table
-    Import-Csv docs/scaling-2026-12-13-windows/vtune.csv | Where-Object profile -like 'threading-*' |
-        Format-Table profile,util_pct,barrier_s,parallel_s
-    exit 0
-}
-if ($Analysis -in 'status','amd','cpi','assess') {
-    $dest = Join-Path $PWD $path
-    $config = if ($Analysis -eq 'amd') { 'tbp' } else { $Analysis }
-    $arguments = if ($Analysis -eq 'status') { 'info --system' } else {
-        'collect --config {0} -o "{1}" "{2}" {3}' -f $config,$dest,(Resolve-Path $Exe).Path,($app -join ' ')
-    }
-    $proc = Start-Process -FilePath $amd -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput "$dest.log" -RedirectStandardError "$dest.err"
-    if (!$proc.WaitForExit(30000)) {
-        $proc.Kill()
-        Write-Warning 'AMD CLI nije odgovorio za 30 s. Prikazujem ranije snimljene rezultate.'
-        & "$PSScriptRoot/p07_demo.ps1" -Analysis saved
-        exit 124
-    }
-    $proc.WaitForExit()
-    if ($proc.ExitCode) {
-        Get-Content "$dest.log","$dest.err" -Tail 5
-        exit $proc.ExitCode
-    }
-    if ($Analysis -eq 'status') {
-        Get-Content "$dest.log" | Select-String 'Core PMC|L3 PMC|DF PMC|UMC PMC|IBS +:|Hypervisor Enabled|Hypervisor Vendor'
-        exit 0
-    }
-    $ms = (Get-Content "$dest/session.uprof" -Raw | ConvertFrom-Json).collection.schedule.elapsed
-    $log = Get-Content "$dest.log" -Raw
-    if (!$ms -or $log -notmatch "omp-.+ / $Threads\b" -or $log -notmatch '18989020732333480' -or $log -notmatch '27367400') {
-        throw "Provjeri izlaz $dest.log"
-    }
-    [pscustomobject]@{mode=$Mode; threads=$Threads; chunk=$block; passes=30; profile_ms=$ms; session=$path}
+    Start-Process 'docs/odbrana/P07-zavrsni-izvjestaj.pdf'
     exit 0
 }
 $vtune = "${env:ProgramFiles(x86)}\Intel\oneAPI\vtune\latest\bin64\vtune.exe"

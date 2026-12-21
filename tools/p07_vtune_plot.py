@@ -7,7 +7,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-dest = Path("docs/scaling-2026-12-13-windows")
+dest = Path("build/vtune-demo")
+dest.mkdir(exist_ok=True,parents=True)
 target = dest/"vtune-all.csv"
 if len(sys.argv) > 1:
     from p07_vtune_demo import CONFIGS, ANALYSES, metrics, previous
@@ -48,5 +49,5 @@ for ax, analysis, key, label in zip(axes,["threading","hotspots"],
     ax.minorticks_off()
     ax.legend(fontsize=8)
     ax.grid(alpha=.2)
-fig.suptitle("VTune · Ryzen 5 2500U · V5 · 30 prolaza po profilu")
+fig.suptitle("VTune · 30 prolaza po profilu")
 fig.savefig(dest/"vtune-all.png",dpi=145)

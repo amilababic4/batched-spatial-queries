@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 EXE = Path("build/psi_parallel.exe")
 BIN = Path(os.environ["ProgramFiles(x86)"]) / "Intel/oneAPI/vtune/latest/bin64"
-OLD = Path("build/vtune-scaling-2026-12-13-windows")
 BASE = Path("build/vtune-demo")
 ANALYSES = ["uarch-exploration", "memory-access", "threading", "hotspots"]
 MODES = {"seq": 0, "omp-static": 0, "omp-dynamic": 16, "omp-guided": 1}
@@ -28,21 +27,14 @@ def profile(folder, analysis, mode, p):
 
 
 def previous(analysis, mode, p, digest):
-    config = json.loads(Path("docs/scaling-2026-12-13-windows/config.json").read_text())
     folders = sorted(BASE.glob("*"), reverse=True)
-    if digest == config["exe_sha256"]:
-        folders.append(OLD)
     for d in folders:
         file = profile(d,analysis,mode,p)
         if not file.is_file() or not file.parent.with_suffix(".log").is_file():
             continue
-        if d == OLD:
-            if not file.parent.with_suffix(".done").exists():
-                continue
-        else:
-            stamp = d/"exe.sha256"
-            if not stamp.exists() or stamp.read_text().strip() != digest:
-                continue
+        stamp = d/"exe.sha256"
+        if not stamp.exists() or stamp.read_text().strip() != digest:
+            continue
         if metrics(file)["elapsed_s"]:
             return file
     return None
@@ -107,16 +99,6 @@ def hardware_check(series=False):
     import winreg
     with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
         lines = [winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()]
-    amd = Path(os.environ["ProgramFiles"]) / "AMD/AMDuProf/bin/AMDuProfCLI.exe"
-    if not series and amd.is_file():
-        try:
-            result = subprocess.run([amd, "info", "--system"], capture_output=True,
-                                    text=True, errors="replace", timeout=30)
-            info = [s.strip() for s in result.stdout.splitlines()
-                    if re.search("PMC|IBS|Hypervisor", s)]
-            lines.extend(info or ["AMD uProf: nema podataka o brojacima."])
-        except (OSError, subprocess.TimeoutExpired) as error:
-            lines.append(str(error))
     summary = folder / "status.txt"
     def save():
         summary.write_text("\n".join(lines)+"\n", encoding="utf-8")
@@ -149,12 +131,12 @@ def menu():
                 return options[int(answer)-1]
 
     while True:
-        action = select("P07 - VTune i odbrana", [
+        action = select("P07 - VTune i odbrana", [ "PDF izvjestaj",
             "Otvori snimljeni profil u VTuneu", "Snimi sve analize jedne konfiguracije",
             "Dopuni sve konfiguracije V5", "Pregled rezultata", "Izlaz",
             "Intel Microarchitecture - sekvencijalni PSI (arhiva)",
-            "Interaktivni pregled", "PDF izvjestaj", "CPU po grupama upita (Windows)", "CPU UZIVO",
-            "Provjera CPU, AMD uProf i VTune", "Mikroarhitektura za 1, 2, 4 i 8 niti"])
+            "Interaktivni pregled", "CPU po grupama upita (Windows)", "CPU UZIVO",
+            "Provjera CPU, VTune", "Mikroarhitektura za 1, 2, 4 i 8 niti"])
         if action.startswith(("Provjera CPU", "Mikroarhitektura")):
             hardware_check(series=action.startswith("Mikroarhitektura"))
             continue
@@ -170,17 +152,12 @@ def menu():
             subprocess.run([sys.executable, __file__, "intel", "--profile", name])
             continue
         if action in ("Interaktivni pregled", "PDF izvjestaj"):
-            os.startfile(ROOT / "docs/odbrana" / ("index.html" if action.startswith("Inter") else "P07.pdf"))
+            os.startfile(ROOT / "docs/odbrana" / ("index.html" if action.startswith("Inter") else "P07-zavrsni-izvjestaj.pdf"))
             continue
         if action == "Izlaz":
             return
         if action == "Pregled rezultata":
-            path = Path("docs/scaling-2026-12-13-windows/vtune-all.csv")
-            if path.exists():
-                with path.open() as f:
-                    for r in csv.DictReader(f):
-                        if r["analysis"] == "threading":
-                            print(f'{r["mode"]:13} {r["threads"]:>2} niti   CPU {r["utilization_pct"]}%')
+            os.startfile(ROOT / "docs/odbrana/index.html")
             continue
         args = ["all"]
         if not action.startswith("Dopuni"):
@@ -210,7 +187,7 @@ def main():
         return
     p = 1 if a.mode=="seq" else a.threads
     if a.action=="open":
-        files = [profile(d,a.analysis,a.mode,p) for d in [OLD,*BASE.glob("*") ] if d.is_dir()]
+        files = [profile(d,a.analysis,a.mode,p) for d in BASE.glob("*") if d.is_dir()]
         files = [f for f in files if f.is_file() and f.parent.with_suffix(".log").is_file()
                  and metrics(f)["elapsed_s"]]
         if not files:
