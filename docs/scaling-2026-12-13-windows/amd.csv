@@ -1,7 +1,0 @@
-session,config,build,threads,chunk,passes,profile_ms
-amd-tbp,tbp,PDB,4,16,30,1960
-amd-try,tbp,PDB,4,16,30,2005
-amd-rel,tbp,Release,4,16,30,1990
-amd-hot,hotspots,PDB,4,16,30,1736
-amd-sym,tbp,PDB,4,16,30,2544
-amd-clean,tbp,PDB,4,16,30,1968
