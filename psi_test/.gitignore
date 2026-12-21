@@ -1,0 +1,7 @@
+*.exe
+*.obj
+*.log
+compat/
+check/
+__pycache__/
+*_progress.txt
