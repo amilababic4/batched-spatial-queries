@@ -1,6 +1,15 @@
 # P07 · Materijal za odbranu
 
-**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/2912e1d6e90d831db36ebf4c9ac1c041a568334d/index.html)**　·　[CPU uživo](https://raw.githack.com/amilababic4/batched-spatial-queries/2912e1d6e90d831db36ebf4c9ac1c041a568334d/index.html#uzivo)　·　[Mikroarhitektura](https://raw.githack.com/amilababic4/batched-spatial-queries/2912e1d6e90d831db36ebf4c9ac1c041a568334d/index.html#mikroarhitektura)　·　[CPU po grupama](https://raw.githack.com/amilababic4/batched-spatial-queries/2912e1d6e90d831db36ebf4c9ac1c041a568334d/index.html#cpu)　·　[Prostorni upit](https://raw.githack.com/amilababic4/batched-spatial-queries/2912e1d6e90d831db36ebf4c9ac1c041a568334d/index.html#upit)　·　[Grafikoni](https://raw.githack.com/amilababic4/batched-spatial-queries/2912e1d6e90d831db36ebf4c9ac1c041a568334d/index.html#grafikoni)
+## PSI na Intel Core i5-1145G7
+
+Serijski prolaz trajao je 330,07 s (5 min 30 s). Na četiri vezane niti isti posao je trajao 106,01 s bez baketa i 93,33 s uz bakete. Baketi su smanjili ukupno vrijeme za 12,68 s (11,96 %). Dodatnih 0,36 s pripreme se isplatilo. Ubrzanje obrade uz bakete prema serijskom prolazu bez baketa iznosi **3,54×** (88,42 %). Kratki test na osam nevezanih niti daje **3,68×**.
+
+Parlay je na jednoj niti gradio stablo za 44,22 ms, a na četiri za 78,69 ms. Ubrzanje je 0,56× uz efikasnost 14,05 %.
+
+[Završni izvještaj](P07-zavrsni-izvjestaj.pdf) · [Izvorni podaci](psi/) · [Program i upute](../../psi_test/)
+
+
+**[Otvori aplikaciju](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html)**　·　[CPU uživo](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#uzivo)　·　[Mikroarhitektura](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#mikroarhitektura)　·　[CPU po grupama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#cpu)　·　[Prostorni upit](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#upit)　·　[Grafikoni](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#grafikoni)
 
 Interaktivne poveznice prikazuju javni HTML iz GitHub grane gh-pages preko raw.githack.com. Pri prvom otvaranju odaberi **Open the page** ako se pojavi obavijest. Za CPU uživo na Windows računaru pokreni `CPU-UZIVO.cmd` iz lokalne kopije repozitorija uz prethodno izgrađeni program. Na ostalim uređajima možeš pregledati snimljene rezultate.
 
