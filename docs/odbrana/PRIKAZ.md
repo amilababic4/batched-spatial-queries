@@ -2,7 +2,7 @@
 
 [Izbor procesora u lokalnoj aplikaciji](index.html) · [Izvorni Intel PDF](P07-Intel.pdf) · [Metodologija i sirovi rezultati](../../ryzen/README.md)
 
-Javni linkovi na granu gh-pages prikazuju prethodno izdanje do odobrenja objave.
+[Izvorna Intel aplikacija](intel-original/index.html)
 
 **[Intel i Ryzen · Završni izvještaj (PDF)](P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
 
