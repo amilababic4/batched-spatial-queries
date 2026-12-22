@@ -23,18 +23,22 @@ tr.best{background:#daf5ee;font-weight:700}
 .track{background:#edf2f4;height:18px;border-radius:4px;overflow:hidden}
 .track div{height:100%;background:#08776d}
 @media(max-width:740px){svg{min-width:665px}td,th{font-size:14px;white-space:nowrap;padding:9px}nav a{font-size:14px}h2{font-size:22px}}
-[hidden]{display:none!important}.meter{grid-template-columns:56px minmax(0,1fr) 115px} nav a{padding:8px 11px}.reportlinks{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px;font-weight:600}.reportlinks a:first-child{background:#07685f;color:white;padding:12px 19px;border-radius:7px;text-decoration:none}nav a:first-child{font-weight:700} #vtune table{min-width:0;white-space:normal}#vtune td,#vtune th{white-space:normal;overflow-wrap:anywhere} @media(max-width:600px){#vtune td,#vtune th{font-size:12px;padding:5px}}#mikro article{overflow-x:auto}#mikro table{min-width:560px;width:100%}#mikro h3{margin-top:32px}#mikro p{max-width:90ch}</style>
+[hidden]{display:none!important}.meter{grid-template-columns:56px minmax(0,1fr) 115px} nav a{padding:8px 11px}.reportlinks{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px;font-weight:600}.reportlinks a:first-child{background:#07685f;color:white;padding:12px 19px;border-radius:7px;text-decoration:none}nav a:first-child{font-weight:700} #vtune table{min-width:0;white-space:normal}#vtune td,#vtune th{white-space:normal;overflow-wrap:anywhere} @media(max-width:600px){#vtune td,#vtune th{font-size:12px;padding:5px}}#mikro article{overflow-x:auto}#mikro table{min-width:560px;width:100%}#mikro h3{margin-top:32px}#mikro p{max-width:90ch}</style><link rel="stylesheet" href="ryzen.css">
 <header><div class="wrap">
 <small>ETF SARAJEVO　 /　 PARALELNI RAČUNARSKI SISTEMI</small>
-<h1>Izvještaj · Intel Core i5-1145G7</h1>
+<div class="cpu-switch" role="group" aria-label="Procesor"><button aria-pressed="true">Intel Core i5-1145G7</button><button aria-pressed="false">AMD Ryzen 5 2500U</button><button aria-pressed="false">Intel vs. AMD Ryzen</button></div><h1>Izvještaj · Intel Core i5-1145G7</h1>
+
 <div>P07 · Prostorni upiti　·　4 jezgre　·　8 logičkih procesora　·　Windows</div>
-<nav aria-label="Rezultati"><a href="#izvjestaj">Intel · izvještaj</a>
+<nav aria-label="Rezultati"><a href="#izvjestaj">Izvještaj</a>
+
 <a href="#niti">KD-stablo</a><a href="#brute">Brute force</a><a href="#grafikoni">Grafikoni</a><a href="#vtune">VTune · uska grla</a><a href="#mikro">Mikroarhitektura</a><a href="#poredjenje">Poređenje</a><a href="#baketi">KD · baketi</a><a href="#rad">KD · rad i čekanje</a>
 <a href="#stablo">Gradnja stabla</a><a href="#upit">Prostorni upit</a>
 </nav>
 </div></header>
-<main>
-<section id="izvjestaj"><article><p><a href="#grafikoni">Svi grafikoni za Intel</a> · <a href="#vtune">VTune · analiza V0–V9</a> · <a href="#mikro">Mikroarhitektura</a> · <a href="#brute">V9 · Brute force i zauzetost niti</a></p><div class="reportlinks"><a href="P07-zavrsni-izvjestaj.pdf">Otvori izvještaj (PDF) ↗</a><a href="P07-zavrsni-izvjestaj.html">Pročitaj u pregledniku</a></div><p><a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V7.cpp">V7 KD bez baketa</a> · <a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V8.cpp">V8 KD s baketima</a> · <a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V9.cpp">V9 Brute force</a></p><h2>Rezultati na četiri vezane niti</h2>
+<main><div id="zen" class="zen" hidden></div>
+
+<section id="izvjestaj"><article><p><a href="#grafikoni">Svi grafikoni za Intel</a> · <a href="#vtune">VTune · analiza V0–V9</a> · <a href="#mikro">Mikroarhitektura</a> · <a href="#brute">V9 · Brute force i zauzetost niti</a></p><p><a href="intel-original/index.html">Izvorna Intel aplikacija</a> &middot; <a href="P07-Intel.pdf">Izvorni Intel PDF</a> &middot; <a href="P07-Intel.html">Izvorni Intel HTML</a></p><div class="reportlinks"><a href="P07-zavrsni-izvjestaj.pdf">Otvori izvještaj (PDF) ↗</a><a href="P07-zavrsni-izvjestaj.html">Pročitaj u pregledniku</a></div><p><a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V7.cpp">V7 KD bez baketa</a> · <a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V8.cpp">V8 KD s baketima</a> · <a href="https://github.com/amilababic4/batched-spatial-queries/blob/main/3.Profiliranje_i_optimizacija/Paralelna_PSI_optimizacija/04_Verzije/V9.cpp">V9 Brute force</a></p><h2>Rezultati na četiri vezane niti</h2>
+
 <p>Svaki algoritam u svom dugom testu obrađuje isti broj upita na jednoj i četiri niti. Broj upita između algoritama se razlikuje.</p>
 <div style="overflow:auto"><table><thead><tr><th>Pretraga</th><th>Upita</th><th>1 nit</th><th>4 niti</th><th>Ubrzanje</th><th>Efikasnost</th></tr></thead>
 <tbody><tr><td>KD-stablo s baketima</td><td>243 754 000</td><td>330,07 s</td><td>93,33 s</td><td>3,54×</td><td>88,42 %</td></tr>
@@ -222,4 +226,4 @@ function pos(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left)/
 canvas.onpointerdown=e=>{start=pos(e);canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(!start)return;let [x,y]=pos(e),[u,v]=start;q=[Math.min(x,u),Math.min(y,v),Math.max(x,u),Math.max(y,v)];draw()};
 canvas.onpointerup=e=>{canvas.onpointermove(e);start=null};canvas.onpointercancel=()=>start=null;
-$('kind').onchange=$('dist').onchange=draw;$('reset').onclick=()=>{q=[.19,.24,.68,.71];draw()};draw();</script></html>
+$('kind').onchange=$('dist').onchange=draw;$('reset').onclick=()=>{q=[.19,.24,.68,.71];draw()};draw();</script><script src="ryzen-data.js"></script><script src="ryzen.js"></script></html>
