@@ -1,6 +1,6 @@
 # Ryzen 5 2500U · Windows 10 · 22. decembar 2026.
 
-[Interaktivna aplikacija](../docs/odbrana/index.html) · [Zajednički izvještaj](../docs/odbrana/P07-zavrsni-izvjestaj.pdf) · [Izvorni Intel PDF](../docs/odbrana/P07-Intel.pdf)
+[Otvori aplikaciju · Intel i AMD Ryzen](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/index.html) · [Zajednički izvještaj](../docs/odbrana/P07-zavrsni-izvjestaj.pdf) · [Izvorni Intel PDF](../docs/odbrana/P07-Intel.pdf)
 
 Osnova je cf555df i podmodul PSI 098365b. U projektu je pronađen LLVM-MinGW 20261202 UCRT x86_64. Korišten je Clang 23.1.7, C++20, -O3, -mavx2, -fopenmp, NDEBUG i NOMINMAX. Uključeno je zaglavlje exception koje traži libc++. MSVC iz izvornih .cmd skripti nije pronađen. Standardne biblioteke mogu iz istog sjemena proizvesti različite uzorke. Rezultati opisuju dvije konfiguracije sistema. Nisu kontrolisani temperatura, takt, potrošnja i pozadinska aktivnost.
 
