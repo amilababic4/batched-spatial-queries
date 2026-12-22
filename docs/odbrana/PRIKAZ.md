@@ -1,6 +1,10 @@
-# P07 · Intel Core i5-1145G7
+# P07 · Intel Core i5-1145G7 i AMD Ryzen 5 2500U
 
-**[Intel Core i5-1145G7 · Završni izvještaj (PDF)](P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
+[Izbor procesora u lokalnoj aplikaciji](index.html) · [Izvorni Intel PDF](P07-Intel.pdf) · [Metodologija i sirovi rezultati](../../ryzen/README.md)
+
+Javni linkovi na granu gh-pages prikazuju prethodno izdanje do odobrenja objave.
+
+**[Intel i Ryzen · Završni izvještaj (PDF)](P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
 
 Za lokalni prikaz otvori index.html. Tabela omogućava izbor serije i vezivanja niti. Grafikoni i objašnjenja su ugrađeni u aplikaciju.
 

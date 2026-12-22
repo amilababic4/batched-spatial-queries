@@ -1,8 +1,12 @@
-# P07 · Prostorni upiti na Intel Core i5-1145G7
+# P07 · Prostorni upiti na Intel Core i5-1145G7 i AMD Ryzen 5 2500U
 
-**[Intel Core i5-1145G7 · Završni izvještaj (PDF)](docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
+[Izbor procesora u lokalnoj aplikaciji](docs/odbrana/index.html) · [Izvorni Intel PDF](docs/odbrana/P07-Intel.pdf) · [Metodologija i sirovi rezultati](ryzen/README.md)
 
-Projekat iz predmeta Paralelni računarski sistemi pronalazi identifikatore tačaka unutar grupe pravougaonih upita. Aplikacija prikazuje mjerenja na Intel Core i5-1145G7 i objašnjava kako broj niti, raspored rada i priprema baketa utiču na trajanje obrade.
+Javni linkovi na granu gh-pages prikazuju prethodno izdanje do odobrenja objave.
+
+**[Intel i Ryzen · Završni izvještaj (PDF)](docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/gh-pages/index.html#poredjenje)
+
+Projekat iz predmeta Paralelni računarski sistemi pronalazi identifikatore tačaka unutar grupe pravougaonih upita. Aplikacija prikazuje mjerenja na Intel Core i5-1145G7 i AMD Ryzen 5 2500U i objašnjava kako broj niti, raspored rada i priprema baketa utiču na trajanje obrade.
 
 ## Paralelizacija
 
