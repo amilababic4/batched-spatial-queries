@@ -1,0 +1,4 @@
+__pycache__/
+raw/*_progress.txt
+!raw/long_progress.txt
+!raw/brute_progress.txt

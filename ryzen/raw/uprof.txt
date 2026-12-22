@@ -1,0 +1,45 @@
+[AMDuProf]
+	Version                 : 5.3.521.0
+
+[OS Info]
+	OS Details              : Win1021H2-64
+	Build Id                : 19044
+
+[CPU Info]
+	AMD Cpu                 : Yes
+	Family                  : 0x17
+	Model                   : 0x11
+	Stepping                : 0x0
+	Local APIC              : Yes
+	Total number of CPUs    : 8
+
+[PERF Features Availability]
+	Core PMC                : No
+	L3 PMC                  : No
+	DF PMC                  : No
+	UMC PMC                 : No
+	PERF TS                 : No
+
+[IBS Features Availability]
+	IBS                     : No
+
+[RAPL/CEF Features Availability]
+	RAPL                    : Yes
+	APERF & MPERF           : Yes
+	Read Only APERF & MPERF : Yes
+	IRPERF                  : No
+	HW P-State Control      : Yes
+
+[PERF features supported by OS]
+	TBP Supported                  : Yes
+	EBP Supported                  : Yes
+	IBS Supported                  : No
+	IRPERF Supported               : No
+	APERF Supported                : Yes
+	MPERF Supported                : Yes
+
+[Hypervisor Info]
+	Hypervisor Enabled      : Yes
+	Hypervisor Supported    : Yes
+	Hypervisor Vendor       : Microsoft Hyper-V
+	Root/Host Partition     : Yes
