@@ -1,18 +1,18 @@
 # P07 · Prostorni upiti na Intel Core i5-1145G7 i AMD Ryzen 5 2500U
 
-**[Otvori aplikaciju · Intel i AMD Ryzen](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/index.html)** · [Izvorni Intel PDF](docs/odbrana/P07-Intel.pdf) · [Metodologija i sirovi rezultati](ryzen/README.md)
+**[Otvori aplikaciju · Intel i AMD Ryzen](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html)** · [Izvorni Intel PDF](docs/odbrana/P07-Intel.pdf) · [Metodologija i sirovi rezultati](ryzen/README.md)
 
 Na vrhu aplikacije odaberi **Intel Core i5-1145G7**, **AMD Ryzen 5 2500U** ili **Intel vs. AMD Ryzen**.
 
-[Arhiva · izvorna Intel aplikacija](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/intel-original/index.html)
+[Arhiva · izvorna Intel aplikacija](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/intel-original/index.html)
 
-**[Intel i Ryzen · Završni izvještaj (PDF)](docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/index.html#poredjenje)
+**[Intel i Ryzen · Završni izvještaj (PDF)](docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html#poredjenje)
 
 Projekat iz predmeta Paralelni računarski sistemi pronalazi identifikatore tačaka unutar grupe pravougaonih upita. Aplikacija prikazuje mjerenja na Intel Core i5-1145G7 i AMD Ryzen 5 2500U i objašnjava kako broj niti, raspored rada i priprema baketa utiču na trajanje obrade.
 
 ## Paralelizacija
 
-[Skaliranje KD-stabla](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/index.html#niti) · [Brute force, dugi test i rad po niti](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/index.html#brute) · [Poređenje na istom ulazu](https://raw.githack.com/amilababic4/batched-spatial-queries/0998f558a8c3cbe9109f615b838efbe689ca49be/index.html#poredjenje)
+[Skaliranje KD-stabla](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html#niti) · [Brute force, dugi test i rad po niti](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html#brute) · [Poređenje na istom ulazu](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html#poredjenje)
 
 ### Brute force
 

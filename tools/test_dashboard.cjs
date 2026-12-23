@@ -26,10 +26,10 @@ for(const pages of data.pages){
   assert.doesNotMatch(pages[id],/NaN|undefined|Infinity/);
  }
 }
-for(const [key,file] of [['niti','affinity16'],['brute','brute_scaling']]){
- const rows=fs.readFileSync(path.resolve(__dirname,'../ryzen/raw/'+file+'.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(s=>s.split(',').map(Number));
+for(const [key,file] of [['niti','pin16/affinity16'],...['pin16/','B/','C/'].map((path,i)=>[i,path+'affinity16']),['brute','scale/brute_scaling']]){
+ const rows=fs.readFileSync(path.resolve(__dirname,'../ryzen/msvc/'+file+'.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(s=>s.split(',').map(Number));
  assert.equal(rows.length,264);
- data[key].forEach((set,pin)=>{
+ (typeof key==="number"?data.runs[key]:data[key]).forEach((set,pin)=>{
   assert.equal(set.length,6);
   for(const [n,m,l,h,s,e,q,u] of set){
    const t=rows.filter(r=>r[0]>=0&&r[1]===pin&&r[2]===n).map(r=>r[3]).sort((x,y)=>x-y);
