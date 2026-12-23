@@ -1,0 +1,20 @@
+.guide-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:15px 0}
+.guide-bar span{font-size:14px;margin:0 6px}
+.guide-bar button,#guide button,main button.version-code{cursor:pointer;font:600 14px/1.4 "Segoe UI",sans-serif;border:1px solid #608396;border-radius:7px;padding:6px 10px;background:#224257;color:#fff}
+.guide-bar #how,.guide-bar button:hover,#guide button{background:#97ebd2;color:#113747;border-color:#97ebd2}
+main button.version-code{font:inherit;font-weight:650;color:#075f5c;background:#e0f5ef;border:none;padding:0 3px;border-radius:4px}
+main button.version-code:hover{background:#a9e7d7}
+main a:not(:hover),footer a:not(:hover){text-decoration:none}
+#guide{padding:0;border:none;border-radius:15px;width:min(940px,94vw);max-width:94vw;max-height:90dvh;background:white;color:#183447}
+#guide::backdrop{background:#071c2dcc}
+#guide .guide-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;background:#173549}
+#guide h2{font-size:19px;color:white;margin:0}
+#guide button{flex:none}
+.guide-content{padding:0 20px 18px;overflow:auto;max-height:calc(90dvh - 100px);line-height:1.55}
+#guide h3{color:#096858;margin:20px 0 8px}
+#guide p{margin:12px 0;color:#203e50;overflow-wrap:anywhere}
+#guide pre{white-space:pre;overflow:auto;height:52dvh;tab-size:4;background:#102939;color:#e6f5f9;padding:12px 0;font:14px/21px Consolas,monospace;border-radius:9px;counter-reset:line}
+#guide pre span{display:block;width:max-content;min-width:100%;height:21px;padding-right:12px}
+#guide pre span:before{counter-increment:line;content:counter(line);display:inline-block;width:4em;text-align:right;margin-right:16px;color:#9abac8}
+#guide .focus-line{background:#145653}
+@media(max-width:600px){.guide-bar button{padding:6px 8px}.guide-bar span{flex:1 0 35%}#guide h2{font-size:16px}.guide-content{padding:0 12px 12px}}

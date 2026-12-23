@@ -20,12 +20,27 @@ const server=http.createServer((req,res)=>{
   const hashes=await page.locator('nav a').evaluateAll(as=>as.map(a=>a.hash));
   for(const width of [390,1366]){
    await page.setViewportSize({width,height:850});
+   await page.click('#how');
+   assert((await page.innerText('#guide')).includes('252 mjerenja'));
+   await page.keyboard.press('Escape');
+   for(let i=0;i<10;i++){
+    await page.locator('.guide-bar .version-code').nth(i).click();
+    assert((await page.innerText('#guide-title')).startsWith('V'+i+' ·'));
+    assert((await page.textContent('#guide pre')).length>400);
+    assert.equal(await page.locator('#guide .focus-line').count(),1);
+    await page.click('#guide button');
+   }
    for(let m=0;m<3;m++){
     await page.locator('.cpu-switch button').nth(m).click();
     for(const hash of hashes){
      await page.locator('nav a[href="'+hash+'"]').click();
      await page.waitForTimeout(80);
      assert(await page.locator(m&&hash!=='#upit'?'#zen article':'main section:visible').count(),hash);
+     if(m===1&&hash==='#vtune'){
+       await page.locator('#zen td .version-code').filter({hasText:/^V1$/}).first().click();
+       assert((await page.innerText('#guide .focus-line')).includes('schedule(static)'));
+       await page.keyboard.press('Escape');
+     }
      if(m===2&&['#niti','#brute','#grafikoni'].includes(hash)){
       for(const pin of [0,1])for(const metric of [0,1,2,3,4,5,6]){
        await page.selectOption('#zpin',{index:pin});

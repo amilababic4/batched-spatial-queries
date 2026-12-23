@@ -22,7 +22,7 @@ Verzije nose oznake iz [dnevnika optimizacija](../01_Izvjestaj/PERF_LOG.md). Fol
 
 V7 i V8 izdvojene su iz dvije konfiguracije [istog programa](../../../paralelizacija/long.cpp). Za procjenu koristi od baketa uporedi njihova ukupna vremena na četiri niti. [Paralelna gradnja stabla](../../../paralelizacija/tree64.cmd) mjeri se zasebno.
 
-V9 je nezavisan algoritam. Ubrzanje svakog algoritma računa se prema njegovom vremenu na jednoj niti. Za međusobno poređenje koristi [vremena na istom ulazu](https://raw.githack.com/amilababic4/batched-spatial-queries/efa67359c4050fdb63f0bac80321c00505d1e49f/index.html#poredjenje).
+V9 je nezavisan algoritam. Ubrzanje svakog algoritma računa se prema njegovom vremenu na jednoj niti. Za međusobno poređenje koristi [vremena na istom ulazu](https://raw.githack.com/amilababic4/batched-spatial-queries/cde8f8f776dfde036511e34efef09d0bc5726fdb/index.html#poredjenje).
 
 ## Samostalno prevođenje
 
