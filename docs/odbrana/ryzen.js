@@ -77,7 +77,7 @@ function nativeRyzen(id,pages){
   panel.querySelector('h2').textContent='Grafikoni · AMD Ryzen 5 2500U';
   $('zgraphPin').id='zpin';
   $('zpin').parentNode.insertAdjacentHTML('beforebegin','<label>Serija KD <select id="zseries"></select></label>');
-  panel.insertAdjacentHTML('beforeend','<div class="plots" id="zcharts"></div>');
+  panel.insertAdjacentHTML('beforeend','<div class="plots" id="zcharts"></div>'+pages.workers);
  }else{
   $('zcaption').textContent='Skaliranje po broju niti · '+(brute?'Brute force':'KD-stablo')+' · Ryzen';
   $('zalgorithm').textContent=brute?'Brute force · AVX2':'PSI · list 64';
@@ -129,6 +129,7 @@ function show(){
    const intel=(alg==='niti'?measurements:bruteRows).slice(pin*6,pin*6+6).map(r=>[...r,r[1]/14]);
    panel.insertAdjacentHTML('beforeend',pages[alg+pin+(alg==='niti'&&run?'_'+run:'')].replace('<!--plot-->',plot((alg==='niti'?RYZEN.runs[run]:RYZEN.brute)[pin],intel,metric)));
   }
+  if(id==='grafikoni')panel.insertAdjacentHTML('beforeend',pages.workers);
   if(id==='niti')panel.insertAdjacentHTML('beforeend',pages.control);
  }else panel.innerHTML=pages[id]||pages.izvjestaj;
 }

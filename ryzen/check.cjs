@@ -49,6 +49,7 @@ const server=http.createServer((req,res)=>{
       assert(!/NaN|undefined|Infinity/.test(await page.innerText('#zen')));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),hash+' overflow '+width);
      }
+     if(m&&['#grafikoni','#rad'].includes(hash))assert.equal(await page.locator('#zen .worker-time:visible').count(),12);
      if(m===2&&hash==='#niti')await page.screenshot({path:path.join(build,width+'.png')});
     }
    }

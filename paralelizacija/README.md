@@ -1,6 +1,6 @@
 # Paralelna obrada prostornih upita
 
-**[Intel Core i5-1145G7 · Završni izvještaj (PDF)](../docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/aca9847ba7b7b7792ad58781926599ac1ec210ae/index.html#poredjenje)
+**[Intel Core i5-1145G7 · Završni izvještaj (PDF)](../docs/odbrana/P07-zavrsni-izvjestaj.pdf)** · [Interaktivni izvještaj](https://raw.githack.com/amilababic4/batched-spatial-queries/efa67359c4050fdb63f0bac80321c00505d1e49f/index.html#izvjestaj) · [Poređenje algoritama](https://raw.githack.com/amilababic4/batched-spatial-queries/efa67359c4050fdb63f0bac80321c00505d1e49f/index.html#poredjenje)
 
 ## KD-stablo
 

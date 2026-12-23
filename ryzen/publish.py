@@ -93,7 +93,8 @@ def buckets(both):
     s+=p('V7 i V8 obradili su po 119 980 000 upita, a V9 po 756 000. Samo grupisanje na četiri niti štedi 22,66 s. Priprema upita već je u ukupnom vremenu. Za međusobno poređenje algoritama koriste se kratki testovi.')
     return card('Dugi testovi · priprema i obrada',s)
 
-def workers(both):
+def workers(both,graph=False):
+    plots=p('Četiri vezane niti · dugi testovi. Zelena označava rad, narandžasta čekanje na barijeri. Svaki stubac predstavlja 100 % vremena jedne niti. Broj upita se razlikuje između testova.')
     s=''
     for j,kind in enumerate(['direct','buckets','brute']):
         rows=[r for r in read('long/long_threads') if r['mode']==kind] if j<2 else bf[1:]
@@ -103,8 +104,15 @@ def workers(both):
             w,z,n=[float(r[k]) for k in (('work_s','wait_s','jobs') if j<2 else ('work','wait','queries'))]
             vals.append([r['thread'],w,z,100*z/(w+z),f(n,0)])
         s+=f'<h3>V{7+j} · četiri vezane niti</h3>'+table('Nit|Rad (s)|Čekanje (s)|Čekanje (%)|Zadaci',vals)
+        name=['V7 · Bez baketa','V8 · S baketima','V9 · Brute force'][j]
+        plots+=f'<h3>{name}</h3>'
+        for tid,w,z,share,_ in vals:
+            label=f'Nit {tid} · rad {f(w)} s · čekanje {f(z)} s ({f(share)} %)'
+            plots+=f'<div class="worker-time" style="margin:8px 0;font-size:14px">{label}<div role="img" aria-label="{label}" style="display:flex;height:16px;border-radius:4px;overflow:hidden;print-color-adjust:exact"><span style="flex:{w};background:#168365"></span><span style="flex:{z};background:#ed8525"></span></div></div>'
         shares=[r[3] for r in vals]
         s+=p(f'Prosječni udio čekanja je {f(sum(shares)/4)} %, a raspon među nitima {f(max(shares)-min(shares))} procentnih poena. '+(['Za V7 Intel bilježi 1,49–1,67 % čekanja.','Kod V8 Intel bilježi 0,55–0,71 % čekanja.',''][j] if both else ''))
+    if graph:
+        return card('Rad i čekanje po niti · AMD Ryzen 5 2500U',plots)
     return card('Raspodjela rada · Ryzen',s+p('Vrijeme rada uključuje prekide i dodjelu blokova. Čekanje se mjeri na barijeri. KD preskače prazne upite pa broj zadataka može biti manji od broja upita.'))
 def tree(both):
     raw=read('tree/tree64')
@@ -220,7 +228,8 @@ if __name__=='__main__':
         pages['control']=repeat()
         for run in range(1,len(runs)):
             for pin in (0,1):pages[f'niti{pin}_{run}']=scaling('niti',pin,both,run)
-        pages['rad']=workers(both)+(balance() if both else '')
+        pages['workers']=workers(both,True)
+        pages['rad']=pages['workers']+workers(both)+(balance() if both else '')
         pages['stablo']=tree(both)
         pages['mikro']=methodology()
         pages['vtune']=history()+repeat()
