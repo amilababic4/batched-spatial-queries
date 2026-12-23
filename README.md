@@ -132,3 +132,28 @@ Run a small batch before moving to larger inputs.
 | `tools/` | Utilities for preparing and checking the dashboard |
 
 The dashboard displays saved measurements. Running a local benchmark leaves the published charts unchanged. Keep a copy of any local CSV files you want to preserve before repeating a benchmark in the same directory.
+
+## Key Terms and Abbreviations
+
+| Term | Meaning |
+|:---|:---|
+| Batched Spatial Queries | Processing multiple spatial queries together against the same dataset. |
+| Range Query | A search for all points inside a specified region. |
+| Bounding Rectangle | A rectangle defined by the minimum and maximum coordinates along each axis. |
+| Brute-force | A search that checks every point for each query. |
+| Spatial Index | A data structure that organizes points by location to speed up searches. |
+| Uniform Grid | A spatial index that divides a region into equally sized cells. |
+| BVH | Bounding Volume Hierarchy, a tree of nested regions that enclose groups of objects. |
+| MiSTIC | Multi-Space Tree with Incremental Construction. |
+| Selectivity | The fraction of points that satisfy a query. |
+| SoA / AoS | Structure of Arrays stores each field separately. Array of Structures stores the fields of each point together. |
+| OpenMP | A programming interface for parallel work across threads that share memory. |
+| SIMD | Single Instruction, Multiple Data. One instruction operates on several values at once. |
+| AVX2 | Advanced Vector Extensions 2, an x86 instruction set that supports 256-bit vector operations. |
+| FMA | Fused Multiply-Add, a multiplication and addition performed with a single rounding step. |
+| Data Race | Concurrent access to the same memory location without adequate synchronization, where at least one access is a write. |
+| Static Scheduling | Loop iterations are assigned to threads in advance. |
+| Dynamic Scheduling | Threads receive new blocks of iterations as they finish earlier blocks. |
+| QPS | Queries Per Second, the number of queries processed in one second. |
+| Speedup | How many times faster the parallel run is than the single-thread baseline. |
+| Parallel Efficiency | The fraction of ideal linear speedup achieved with a given number of threads. |
